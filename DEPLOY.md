@@ -34,3 +34,9 @@ File names under `assets/` change whenever their content does, so browsers can k
 | Path        | Name            | Value                                 |
 | ----------- | --------------- | ------------------------------------- |
 | `/assets/*` | `Cache-Control` | `public, max-age=31536000, immutable` |
+
+The résumé is the exception: it is always at `/jason-conklin-resume.pdf`, so that links to it and tabs left open keep working after an update. It is outside `assets/`, so the rule above doesn't touch it. After a deploy, check that it arrives as a PDF and not as the home page:
+
+```bash
+curl -sI https://jasonconklin.dev/jason-conklin-resume.pdf | grep -i content-type
+```

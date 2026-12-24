@@ -184,6 +184,10 @@
   opacity: 0;
   transform: translateX(var(--from, 0)) scaleX(var(--span, 0));
   transform-origin: left;
+  transition: opacity var(--base) var(--ease);
+}
+
+.nav-signal[data-travels] {
   transition:
     transform var(--slow) var(--ease),
     opacity var(--base) var(--ease);

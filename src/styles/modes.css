@@ -1,3 +1,7 @@
+@page resume {
+  margin: 0;
+}
+
 @media print {
   * {
     transition: none !important;
@@ -48,48 +52,48 @@
     background: none;
   }
 
-  /* Page breaks inside a grid make entries overlap, so on paper the sheet is plain blocks. */
-  .sheet {
+  /* The résumé fills the sheet, as the file itself would. Whatever follows it stays on that
+     page, or it would start another. */
+  body:has(.resume) {
+    page: resume;
+  }
+
+  .resume {
+    padding: 0;
+  }
+
+  .resume .page {
     max-width: none;
     padding: 0;
-    border: 0;
   }
 
-  .sheet-block,
-  .sheet-block > div {
-    display: block;
+  .resume-column {
+    max-width: none;
   }
 
-  .sheet-block {
-    padding-block: 0.9rem;
-  }
-
-  .sheet-block > div > * {
-    margin-top: 0.8rem;
-    break-inside: avoid;
-  }
-
-  .sheet-block h2,
-  .sheet-block h3 {
-    break-after: avoid;
-  }
-
-  /* A link on paper needs its address. */
-  .sheet-profiles {
-    column-gap: 1.25rem;
-  }
-
-  .sheet-profiles a[target] > * {
+  .resume-head,
+  .viewer-bar,
+  .pdf-page .textLayer {
     display: none;
   }
 
-  .sheet-profiles a[target] {
-    font-size: 0;
+  .viewer {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
   }
 
-  .sheet-profiles a[target]::after {
-    content: attr(href);
-    font-size: var(--text-small);
+  .viewer-pages {
+    width: 100% !important;
+  }
+
+  .pdf-print {
+    display: block;
+  }
+
+  .pdf-page {
+    break-inside: avoid;
   }
 
   .action--solid {

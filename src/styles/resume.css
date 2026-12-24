@@ -1,0 +1,286 @@
+/* The résumé page: a heading, two actions, and the PDF in a frame of its own. */
+
+.resume {
+  padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2.5rem, 6vw, 5rem);
+}
+
+.resume-column {
+  max-width: 60rem;
+  margin-inline: auto;
+}
+
+.resume-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  margin-bottom: clamp(1.25rem, 2.5vw, 1.75rem);
+}
+
+.resume-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (max-width: 39.99rem) {
+  .resume-actions {
+    width: 100%;
+    gap: 0.6rem;
+  }
+
+  .resume-actions .action {
+    flex: 1 1 8.5rem;
+  }
+}
+
+/* The same frame as the product windows. `clip` lets the bar stick, `hidden` wouldn't. */
+.viewer {
+  position: relative;
+  overflow-anchor: none; /* Zooming keeps the place itself. */
+  overflow: clip;
+  border: 1px solid var(--frame-line);
+  border-radius: var(--radius-large);
+  background: var(--frame);
+  box-shadow:
+    0 0.75rem 1.5rem -0.5rem hsl(var(--shadow) / calc(var(--shadow-strength) * 0.75)),
+    0 2.5rem 5rem -1.5rem hsl(var(--shadow) / var(--shadow-strength));
+}
+
+.viewer-bar {
+  position: sticky;
+  z-index: 3;
+  top: var(--header);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.15rem 0.35rem 0.15rem 1rem;
+  border-bottom: 1px solid var(--frame-line);
+  background: var(--frame);
+}
+
+.viewer-name {
+  display: flex;
+  min-width: 0;
+  gap: 1rem;
+  color: var(--ink);
+}
+
+.viewer-name > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewer-count {
+  flex: none;
+  color: var(--soft);
+}
+
+/* No room for both. The buttons above already say what kind of file it is. */
+@media (max-width: 29.99rem) {
+  .viewer-name > :first-child {
+    display: none;
+  }
+}
+
+/* Then nothing is loading, and nothing can be enlarged. */
+@media (scripting: none) {
+  .viewer-count,
+  .viewer-zoom,
+  .viewer-bar::after {
+    display: none !important;
+  }
+}
+
+.viewer-zoom {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.viewer-percent {
+  min-width: 3.5rem;
+  min-height: 2.75rem;
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-align: center;
+}
+
+.viewer-percent:not([aria-disabled="true"]):hover {
+  background: var(--high);
+}
+
+.viewer-zoom [aria-disabled="true"] {
+  cursor: default;
+}
+
+.viewer-zoom .icon-button[aria-disabled="true"] {
+  background: none;
+  color: color-mix(in srgb, var(--soft) 45%, transparent);
+}
+
+/* A signal runs along the bar's lower edge until the page is there. */
+.viewer-bar::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 22%;
+  height: 2px;
+  background: linear-gradient(to right, transparent, var(--gold));
+  opacity: 0;
+  transition: opacity var(--base) var(--ease);
+}
+
+.viewer[data-status="loading"] .viewer-bar::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .viewer[data-status="loading"] .viewer-bar::after {
+    animation: viewer-wait 1.3s linear infinite;
+  }
+
+  .pdf-paper canvas {
+    animation: viewer-arrive var(--base) var(--ease);
+  }
+
+  .pdf-paper[data-again] canvas {
+    animation: none;
+  }
+}
+
+@keyframes viewer-wait {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(455%);
+  }
+}
+
+@keyframes viewer-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+.viewer-scroll {
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+}
+
+.viewer-scroll:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Paper is white in both themes. Its colors belong to the document. */
+.pdf-page {
+  position: relative;
+  width: 100%;
+  background: #fff;
+  color: #14191c;
+}
+
+.pdf-page + .pdf-page {
+  border-top: 0.75rem solid var(--ground);
+}
+
+.pdf-paper,
+.pdf-paper canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Finer than the screen needs, and only for paper. */
+.pdf-print {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pdf-link {
+  position: absolute;
+  z-index: 2;
+  min-height: 1.5rem; /* On a phone the words are small, but a finger isn't. */
+  border-radius: 0.15rem;
+  transform: translateY(-50%);
+  transition: background-color var(--fast) var(--ease);
+}
+
+.pdf-link:hover {
+  background: rgb(119 84 22 / 0.12);
+}
+
+.pdf-link:focus-visible {
+  outline: 2px solid #775416;
+  outline-offset: 1px;
+}
+
+.viewer-note {
+  max-width: 28rem;
+  padding: 1.5rem;
+}
+
+.viewer--failed {
+  display: grid;
+  justify-items: start;
+  gap: 0.85rem;
+  padding: clamp(1.5rem, 5vw, 3rem);
+}
+
+/* PDF.js adds this to the page to measure text with. */
+.hiddenCanvasElement {
+  display: none;
+}
+
+/* PDF.js sizes and places the words through these variables. */
+.textLayer {
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+}
+
+.textLayer :is(span, br) {
+  position: absolute;
+  color: transparent;
+  letter-spacing: normal;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0 0;
+}
+
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.textLayer .markedContent {
+  display: contents;
+}
+
+.textLayer ::selection {
+  background: rgb(180 138 69 / 0.35);
+}

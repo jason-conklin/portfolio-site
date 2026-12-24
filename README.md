@@ -22,10 +22,10 @@ npm run dev        # http://localhost:5173
 | To change                               | Edit                                                                                                      |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | A project, its case study or its colors | `src/content/projects.ts`                                                                                 |
-| Jobs, education, résumé page            | `src/content/experience.ts`                                                                               |
+| Jobs and education on the home page     | `src/content/experience.ts`                                                                               |
 | Email, links, navigation                | `src/content/site.ts`                                                                                     |
 | The tools list                          | `src/content/tools.ts` (which project uses what is set by `uses` on each project and job)                 |
-| The résumé PDF                          | Replace `src/assets/jason-conklin-resume.pdf`, then update `experience.ts` to match                       |
+| The résumé PDF                          | Replace `src/assets/jason-conklin-resume.pdf`, keeping its name. The résumé page shows the file itself.   |
 | An image                                | Add the original to `media/source`, list it in `scripts/build-media.mjs`, run `npm run media`             |
 | The StateStats map's numbers            | Run `node scripts/build-statestats.mjs`, which copies the app's public data into `src/content/statestats` |
 | Colors, type sizes, timing              | `src/styles/tokens.css`                                                                                   |

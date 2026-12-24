@@ -202,6 +202,13 @@ export const rowPlan: Plan = (surface) => {
 
 export const railPlan: Plan = (surface) => [railThrough(surface)];
 
+/** Beside a document: the rail feeds the frame it is shown in, a little below its bar. */
+export const documentPlan: Plan = (surface) => {
+  const frame = surface.at("window");
+  if (!frame || !isWide(surface)) return railPlan(surface);
+  return [railThrough(surface), branch(surface, frame, frame.top + 150)];
+};
+
 /** Inside a project's board: the branch arrives from the right and feeds its windows. */
 export const bayPlan: Plan = (surface) => {
   const { width, height } = surface;

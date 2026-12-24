@@ -257,7 +257,7 @@ test("the résumé PDF downloads under a sensible name", async ({ page }) => {
   await page.goto("/resume");
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download PDF" }).click();
-  expect((await download).suggestedFilename()).toBe("Jason-Conklin-Resume.pdf");
+  expect((await download).suggestedFilename()).toBe("jason-conklin-resume.pdf");
 });
 
 test("choosing a tool shows where it was used @all", async ({ page }) => {

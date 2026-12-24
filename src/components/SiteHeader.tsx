@@ -41,15 +41,20 @@ const useIsomorphicLayoutEffect =
 function NavSignal({ current }: { current?: string }) {
   const signal = useRef<HTMLSpanElement>(null);
   const [on, setOn] = useState(false);
+  const last = useRef<string>();
 
   useIsomorphicLayoutEffect(() => {
     const place = () => {
       const link =
         signal.current?.parentElement?.querySelector<HTMLElement>("[aria-current]");
       setOn(Boolean(link));
-      if (!link) return; // It fades where it is.
-      signal.current?.style.setProperty("--from", `${link.offsetLeft + 14}px`);
-      signal.current?.style.setProperty("--span", String(link.offsetWidth - 28));
+      const from = last.current;
+      last.current = link ? current : undefined;
+      if (!link || !signal.current) return; // It fades where it is.
+      // It travels between links, and appears in place when there was none before.
+      if (from !== current) signal.current.toggleAttribute("data-travels", Boolean(from));
+      signal.current.style.setProperty("--from", `${link.offsetLeft + 14}px`);
+      signal.current.style.setProperty("--span", String(link.offsetWidth - 28));
     };
     place();
     void document.fonts.ready.then(place);
@@ -76,10 +81,13 @@ function ThemeToggle() {
 
 export function SiteHeader({ shownPath }: { shownPath?: string }) {
   const { pathname } = useLocation();
-  const current = useCurrentSection(shownPath);
+  const section = useCurrentSection(shownPath);
   const menu = useRef<HTMLDialogElement>(null);
   const closeMenu = () => menu.current?.close();
-  const onResume = pathname === "/resume";
+  // The address decides, and sections only count on the home page: while the page changes, the
+  // last section is still known for a moment. So there is never more than one current item.
+  const current =
+    pathname === "/" ? section : pathname === "/resume" ? "resume" : undefined;
 
   useEffect(() => {
     // The menu only exists on small screens; don't leave it open after rotating or resizing.
@@ -125,11 +133,11 @@ export function SiteHeader({ shownPath }: { shownPath?: string }) {
             <AppLink
               to="/resume"
               className="nav-link"
-              aria-current={onResume ? "page" : undefined}
+              aria-current={current === "resume" ? "page" : undefined}
             >
               Résumé
             </AppLink>
-            <NavSignal current={onResume ? "resume" : current} />
+            <NavSignal current={current} />
           </nav>
           <ThemeToggle />
           <AppLink to="/#contact" className="action ml-2 min-h-[2.4rem] px-4 py-1">
@@ -190,7 +198,7 @@ export function SiteHeader({ shownPath }: { shownPath?: string }) {
                     to="/resume"
                     onClick={closeMenu}
                     className="menu-link"
-                    aria-current={onResume ? "page" : undefined}
+                    aria-current={current === "resume" ? "page" : undefined}
                   >
                     Résumé
                     <span className="contact-point" />

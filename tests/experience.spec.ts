@@ -253,16 +253,6 @@ test("the organization and the place share one text style", async ({ page }) => 
   }
 });
 
-test("the résumé keeps role and company on one line", async ({ page }) => {
-  await page.goto("/resume");
-  for (const line of [
-    "Software Engineer, VirtusHQ",
-    "Frontend Developer, MicoByte Software",
-  ]) {
-    await expect(page.getByRole("heading", { name: line })).toBeVisible();
-  }
-});
-
 test("the section's links still lead where they did", async ({ page }) => {
   await open(page);
   const section = page.locator("#experience");

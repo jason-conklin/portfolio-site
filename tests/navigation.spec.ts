@@ -55,7 +55,7 @@ for (const reducedMotion of ["reduce", "no-preference"] as const) {
     await page.unroute(/assets\/Resume-.*\.js/);
     const retry = page.getByRole("button", { name: "try again" });
     await retry.click();
-    await expect(page.locator("h1")).toHaveText("Jason Conklin");
+    await expect(page.locator("h1")).toHaveText("Résumé");
   });
 }
 
@@ -122,7 +122,7 @@ test("a double click adds one history entry and no errors", async ({ page }) => 
   await open(page, "/");
   const before = await page.evaluate(() => history.length);
   await mainNav(page).getByRole("link", { name: "Résumé" }).dblclick();
-  await expect(page.locator("h1")).toHaveText("Jason Conklin");
+  await expect(page.locator("h1")).toHaveText("Résumé");
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => history.length)).toBe(before + 1);
   expect(errors).toEqual([]);
@@ -167,7 +167,7 @@ test("back closes the phone menu @phone", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) > 900, "Small screens only");
   await open(page, "/");
   await click(page, '#home a[href="/resume"]');
-  await expect(page.locator("h1")).toHaveText("Jason Conklin");
+  await expect(page.locator("h1")).toHaveText("Résumé");
   await page.getByRole("button", { name: "Open menu" }).click();
   await page.goBack();
   await expect(page.locator("#home")).toBeAttached();
@@ -276,7 +276,7 @@ test("leaving while a section link still glides starts at the top", async ({ pag
   await click(page, 'nav a[href="/#contact"]');
   await expect.poll(() => scrollY(page)).toBeGreaterThan(50);
   await click(page, 'nav a[href="/resume"]');
-  await expect(page.locator("h1")).toHaveText("Jason Conklin");
+  await expect(page.locator("h1")).toHaveText("Résumé");
   await page.waitForTimeout(800);
   expect(await scrollY(page)).toBe(0);
 });

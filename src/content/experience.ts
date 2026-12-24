@@ -3,7 +3,7 @@ import type { ToolId } from "./tools";
 /** Drawn by OrgLogo. */
 export type OrgId = "virtus" | "micobyte" | "njit";
 
-/** Mirrors src/assets/jason-conklin-resume.pdf. Update both together. */
+/** The home page's version of what is in src/assets/jason-conklin-resume.pdf. */
 export interface Job {
   id: OrgId;
   company: string;
@@ -18,9 +18,6 @@ export interface Job {
   uses: readonly ToolId[];
   project?: { label: string; slug: string };
 }
-
-export const summary =
-  "Software engineer with professional experience building and shipping full-stack and mobile applications using React, React Native, TypeScript, Node.js and PostgreSQL. Experienced across frontend development, backend APIs, database design, authentication, third-party integrations, automated testing and CI/CD. B.S. in Computer Science from NJIT.";
 
 export const jobs: readonly Job[] = [
   {
@@ -79,20 +76,3 @@ export const education = {
     },
   ],
 } as const;
-
-/** Skills exactly as grouped on the PDF résumé. */
-export const resumeSkills = [
-  { label: "Languages", items: "TypeScript, JavaScript, Python, SQL, Java, C++" },
-  {
-    label: "Frontend",
-    items: "React, React Native, Next.js, Expo, Tailwind CSS, HTML/CSS",
-  },
-  {
-    label: "Backend and data",
-    items: "Node.js, Express, PostgreSQL, Supabase, REST APIs, OAuth",
-  },
-  {
-    label: "Tools and platforms",
-    items: "Git, GitHub Actions, Docker, Railway, Vercel, Sentry, PostHog, OpenAI API",
-  },
-] as const;
