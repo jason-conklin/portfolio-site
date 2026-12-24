@@ -1,0 +1,422 @@
+{
+  "applictus-dashboard": {
+    "width": 2880,
+    "height": 1800,
+    "widths": [
+      640,
+      1080,
+      1600,
+      2400
+    ],
+    "fallback": 1080
+  },
+  "applictus-detail": {
+    "width": 2880,
+    "height": 1800,
+    "widths": [
+      640,
+      1080,
+      1600,
+      2400
+    ],
+    "fallback": 1080
+  },
+  "applictus-phone": {
+    "width": 1170,
+    "height": 2532,
+    "widths": [
+      360,
+      720,
+      1080
+    ],
+    "fallback": 720
+  },
+  "applictus-reasoning": {
+    "width": 1040,
+    "height": 1370,
+    "widths": [
+      480,
+      760,
+      1040
+    ],
+    "fallback": 760
+  },
+  "autoscale-forecast": {
+    "width": 1534,
+    "height": 549,
+    "widths": [
+      640,
+      1080,
+      1534
+    ],
+    "fallback": 1080
+  },
+  "autoscale-settings": {
+    "width": 1553,
+    "height": 760,
+    "widths": [
+      640,
+      1080,
+      1553
+    ],
+    "fallback": 1080
+  },
+  "coach-behavioral": {
+    "width": 950,
+    "height": 545,
+    "widths": [
+      640,
+      950
+    ],
+    "fallback": 950
+  },
+  "coach-home": {
+    "width": 1254,
+    "height": 942,
+    "widths": [
+      640,
+      1080,
+      1254
+    ],
+    "fallback": 1080
+  },
+  "coach-recap": {
+    "width": 690,
+    "height": 760,
+    "widths": [
+      640,
+      690
+    ],
+    "fallback": 690
+  },
+  "covey-table": {
+    "width": 1140,
+    "height": 822,
+    "widths": [
+      640,
+      1080,
+      1140
+    ],
+    "fallback": 1080
+  },
+  "covey-town": {
+    "width": 1230,
+    "height": 740,
+    "widths": [
+      640,
+      1080,
+      1230
+    ],
+    "fallback": 1080
+  },
+  "flowguard-dashboard": {
+    "width": 1240,
+    "height": 470,
+    "widths": [
+      640,
+      1080,
+      1240
+    ],
+    "fallback": 1080
+  },
+  "flowguard-explore": {
+    "width": 1136,
+    "height": 375,
+    "widths": [
+      640,
+      1080,
+      1136
+    ],
+    "fallback": 1080
+  },
+  "flowguard-settings": {
+    "width": 800,
+    "height": 370,
+    "widths": [
+      640,
+      800
+    ],
+    "fallback": 800
+  },
+  "giftperch-chat": {
+    "width": 1568,
+    "height": 910,
+    "widths": [
+      640,
+      1080,
+      1568
+    ],
+    "fallback": 1080
+  },
+  "giftperch-home": {
+    "width": 2880,
+    "height": 1800,
+    "widths": [
+      640,
+      1080,
+      1600,
+      2400
+    ],
+    "fallback": 1080
+  },
+  "giftperch-occasions": {
+    "width": 1434,
+    "height": 910,
+    "widths": [
+      640,
+      1080,
+      1434
+    ],
+    "fallback": 1080
+  },
+  "giftperch-panel": {
+    "width": 1712,
+    "height": 1490,
+    "widths": [
+      640,
+      1080,
+      1600
+    ],
+    "fallback": 1080
+  },
+  "giftperch-phone": {
+    "width": 1170,
+    "height": 2102,
+    "widths": [
+      360,
+      720,
+      1080
+    ],
+    "fallback": 720
+  },
+  "giftperch-phone-screen": {
+    "width": 1170,
+    "height": 2532,
+    "widths": [
+      360,
+      720,
+      1080
+    ],
+    "fallback": 720
+  },
+  "giftperch-phone-tour": {
+    "width": 1170,
+    "height": 1690,
+    "widths": [
+      360,
+      720,
+      1080
+    ],
+    "fallback": 720
+  },
+  "giftperch-tour": {
+    "width": 2880,
+    "height": 1585,
+    "widths": [
+      640,
+      1080,
+      1600,
+      2400
+    ],
+    "fallback": 1080
+  },
+  "jason-childhood": {
+    "width": 3176,
+    "height": 3369,
+    "widths": [
+      480,
+      960,
+      1440
+    ],
+    "fallback": 960
+  },
+  "jason-graduation": {
+    "width": 4243,
+    "height": 5657,
+    "widths": [
+      480,
+      960,
+      1440
+    ],
+    "fallback": 960
+  },
+  "jason-portrait": {
+    "width": 968,
+    "height": 968,
+    "widths": [
+      320,
+      640,
+      960
+    ],
+    "fallback": 640
+  },
+  "kanji-modes": {
+    "width": 1286,
+    "height": 541,
+    "widths": [
+      640,
+      1080,
+      1286
+    ],
+    "fallback": 1080
+  },
+  "kanji-practice": {
+    "width": 1054,
+    "height": 600,
+    "widths": [
+      640,
+      1054
+    ],
+    "fallback": 1054
+  },
+  "kanji-results": {
+    "width": 1091,
+    "height": 559,
+    "widths": [
+      640,
+      1080,
+      1091
+    ],
+    "fallback": 1080
+  },
+  "kanji-set": {
+    "width": 1575,
+    "height": 942,
+    "widths": [
+      640,
+      1080,
+      1575
+    ],
+    "fallback": 1080
+  },
+  "logo-micobyte": {
+    "width": 742,
+    "height": 955,
+    "widths": [
+      96,
+      144
+    ],
+    "fallback": 144
+  },
+  "logo-virtus": {
+    "width": 377,
+    "height": 444,
+    "widths": [
+      96,
+      144
+    ],
+    "fallback": 144
+  },
+  "mark-applictus": {
+    "width": 239,
+    "height": 239,
+    "widths": [
+      96
+    ],
+    "fallback": 96
+  },
+  "mark-giftperch": {
+    "width": 1006,
+    "height": 1006,
+    "widths": [
+      96
+    ],
+    "fallback": 96
+  },
+  "mark-statestats": {
+    "width": 780,
+    "height": 780,
+    "widths": [
+      96
+    ],
+    "fallback": 96
+  },
+  "road-mask": {
+    "width": 256,
+    "height": 256,
+    "widths": [
+      256
+    ],
+    "fallback": 256
+  },
+  "road-tile": {
+    "width": 256,
+    "height": 256,
+    "widths": [
+      256
+    ],
+    "fallback": 256
+  },
+  "sentinel-audit": {
+    "width": 1200,
+    "height": 800,
+    "widths": [
+      640,
+      1080,
+      1200
+    ],
+    "fallback": 1080
+  },
+  "sentinel-limited": {
+    "width": 1200,
+    "height": 480,
+    "widths": [
+      640,
+      1080,
+      1200
+    ],
+    "fallback": 1080
+  },
+  "sentinel-overview": {
+    "width": 1200,
+    "height": 480,
+    "widths": [
+      640,
+      1080,
+      1200
+    ],
+    "fallback": 1080
+  },
+  "sentinel-sessions": {
+    "width": 1270,
+    "height": 800,
+    "widths": [
+      640,
+      1080,
+      1270
+    ],
+    "fallback": 1080
+  },
+  "statestats-compare": {
+    "width": 2880,
+    "height": 1800,
+    "widths": [
+      640,
+      1080,
+      1600,
+      2400
+    ],
+    "fallback": 1080
+  },
+  "statestats-map": {
+    "width": 2880,
+    "height": 1800,
+    "widths": [
+      640,
+      1080,
+      1600,
+      2400
+    ],
+    "fallback": 1080
+  },
+  "statestats-phone": {
+    "width": 1170,
+    "height": 2532,
+    "widths": [
+      360,
+      720,
+      1080
+    ],
+    "fallback": 720
+  }
+}

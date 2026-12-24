@@ -1,93 +1,75 @@
-# Jason Conklin — Portfolio
-<img width="1596" height="945" alt="Screenshot 2025-10-29 193816" src="https://github.com/user-attachments/assets/31aec7e0-3691-4c5d-8e71-0a1878f962fc" />
+# jasonconklin.dev
 
-Professional developer portfolio for Jason Conklin, built with React, Vite, TypeScript, Tailwind CSS, and shadcn/ui. The site highlights AI-enabled and full-stack projects while staying fast, accessible, and deployment-ready for Render static hosting.
+The portfolio of Jason Conklin. React, TypeScript, Vite and Tailwind CSS, prerendered to static HTML and hosted on Render.
 
-## Tech stack
-
-- React 18 + Vite + TypeScript
-- Tailwind CSS with shadcn/ui components
-- React Router + react-helmet-async for routing & SEO
-- Framer Motion with prefers-reduced-motion safeguards
-
-## Getting started
+## Run it
 
 ```bash
 npm ci
-npm run dev
+npm run dev        # http://localhost:5173
 ```
 
-Visit `http://localhost:5173` and you’ll be auto-routed thanks to Vite’s dev server.
+| Command                             | What it does                                                                  |
+| ----------------------------------- | ----------------------------------------------------------------------------- |
+| `npm run build`                     | Type-checks, builds, then prerenders every page into `dist/`                  |
+| `npm run preview`                   | Serves `dist/` at http://localhost:4173                                       |
+| `npm test`                          | Builds, then runs the browser tests in your installed Chrome                  |
+| `npm run lint`, `npm run typecheck` | Static checks                                                                 |
+| `npm run media`                     | Creates web-sized images from `media/source` (only needed when images change) |
 
-### Additional scripts
+## Change something
 
-- `npm run build` – Type-checks, builds the app, and emits `dist/`
-- `npm run preview` – Serves the built site locally
-- `npm run lint` – ESLint across `src`
-- `npm run format` – Prettier format sweep
-- `npm run typecheck` – Isolated TypeScript check
+| To change                               | Edit                                                                                                      |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| A project, its case study or its colors | `src/content/projects.ts`                                                                                 |
+| Jobs, education, résumé page            | `src/content/experience.ts`                                                                               |
+| Email, links, navigation                | `src/content/site.ts`                                                                                     |
+| The tools list                          | `src/content/tools.ts` (which project uses what is set by `uses` on each project and job)                 |
+| The résumé PDF                          | Replace `src/assets/jason-conklin-resume.pdf`, then update `experience.ts` to match                       |
+| An image                                | Add the original to `media/source`, list it in `scripts/build-media.mjs`, run `npm run media`             |
+| The StateStats map's numbers            | Run `node scripts/build-statestats.mjs`, which copies the app's public data into `src/content/statestats` |
+| Colors, type sizes, timing              | `src/styles/tokens.css`                                                                                   |
 
-## Deployment (Render static site)
+Adding a project to `projects.ts` gives it a page, a sitemap entry, metadata and a place in the index.
 
-1. Push the repository to GitHub.
-2. In Render, pick **Static Site** and connect the repo.
-3. Configure:
-   - **Build command**: `npm ci && npm run build`
-   - **Publish directory**: `dist`
-4. Deploy. After the first deploy, update `site.baseUrl` in `src/data/profile.ts` with the Render URL and redeploy.
-
-See `DEPLOY.md` for custom domain notes.
-
-## Quick customization checklist
-
-- [ ] Update the short bio & location in `src/data/profile.ts`
-- [ ] Swap in live project links (`githubUrl`, `liveUrl`) when ready
-- [ ] Set `site.baseUrl` once your Render URL (or custom domain) is live
-- [ ] Replace `about.resumeUrl` with a hosted résumé PDF
-- [ ] Refresh the OG image at `src/assets/og-image.png` if you want custom artwork
-
-## Project structure
+## How it fits together
 
 ```
 src/
-  app/         # Routing and SEO helpers
-  components/  # UI primitives + layout components
-  data/        # Single source of truth for site content
-  pages/       # Route components
-  lib/         # Utilities (theme, class helpers)
-  assets/      # Static assets (OG image)
-public/        # Static public assets (favicon)
-scripts/       # Build-time sitemap/robots generator
+  app/         routes, old addresses, page metadata, theme, scroll and focus handling
+  content/     everything the site says, typed
+  board/       the animated circuit board behind every section
+  components/  shared pieces (header, footer, pictures, image viewer)
+  stage/       the rotating product windows at the top of the home page
+  sections/    the home page, top to bottom
+  demos/       interactive explanations, loaded when they come near the screen
+  pages/       one component per route
+  styles/      tokens first, then one file per area, print and high contrast last
+scripts/
+  prerender.mjs     writes dist/<route>/index.html, sitemap.xml and robots.txt
+  build-media.mjs   creates responsive images
+  build-statestats.mjs  refreshes the map's data
+media/source/       original images, never shipped
 ```
 
-## Accessibility & performance
+Each prerendered file records the path it was made for. If the host answers an unknown URL with the home page, the app notices the mismatch and renders the right page (or the 404) instead of hydrating the wrong one.
 
-- Skip link, semantic landmarks, and consistent focus outlines
-- Reduced-motion aware animations and lazy DOM rendering
-- Color contrast tuned for light/dark themes (WCAG AA focus)
-- Automated sitemap/robots generation for SEO hygiene
+## The board
 
-## Updating content
+The background is drawn from the layout, not from an image. Elements that wiring should reach carry a `data-anchor`. A plan in `src/board/plans.ts` receives their measured positions and returns routes, `route.ts` turns those into bundles of parallel lanes, and `Board.tsx` draws them as SVG. `signals.ts` runs the moving light on a canvas over each animated board, only while that board is on screen and the tab is visible, and not at all under reduced motion.
 
-All profile content (links, projects, skills, education, meta descriptions) lives in `src/data/profile.ts`. Updating that file will propagate through the site automatically.
+| To change                     | Edit                                               |
+| ----------------------------- | -------------------------------------------------- |
+| Where wires run in a section  | its plan in `src/board/plans.ts`                   |
+| How often signals appear      | `every` (milliseconds) on that section's `<Board>` |
+| Copper, trace and hole colors | the trace tokens in `src/styles/tokens.css`        |
+| Turn it off for a section     | remove its `<Board>`; nothing else depends on it   |
 
-## Screenshots
-Screenshot 1:
-About Page
-<img width="1308" height="940" alt="portfolio_about" src="https://github.com/user-attachments/assets/f2128f11-aff0-4d9b-bcfb-7fe7f44aa922" />
+## Credits
 
-Screenshot 2:
-Projects Page
-<img width="1219" height="940" alt="portfolio_projects" src="https://github.com/user-attachments/assets/c327cdff-89f9-4bd4-82f5-0e2ed8a8f78e" />
+- [Instrument Sans](https://github.com/Instrument/instrument-sans) and [Martian Mono](https://github.com/evilmartians/mono), subset, under the SIL Open Font License 1.1 (see `src/assets/fonts/`).
+- Map data: Census Bureau, BLS, NOAA and USGS, via [statestats.us](https://statestats.us). Each metric names its own source under the picker. State outlines: [us-atlas](https://github.com/topojson/us-atlas).
+- The VirtusHQ, MicoByte and NJIT logos belong to those organizations.
+- Metric icons: [Lucide](https://lucide.dev), under the ISC License.
 
-Screenshot 3:
-Skills Page
-<img width="1185" height="943" alt="portfolio_skills" src="https://github.com/user-attachments/assets/4124edae-8a78-4cb6-a84b-0256bac338c2" />
-
-Screenshot 4:
-Contact Page
-<img width="1269" height="938" alt="portfolio_contact" src="https://github.com/user-attachments/assets/b9f31cd2-0917-4afe-8291-e70e4ea53877" />
-
-Screenshot 5:
-Resume Page
-<img width="1159" height="941" alt="portfolio_resume" src="https://github.com/user-attachments/assets/fe9f8111-dadd-4baf-b4a1-90445a02917b" />
+See [DEPLOY.md](DEPLOY.md) for hosting.

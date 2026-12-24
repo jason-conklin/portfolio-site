@@ -1,0 +1,164 @@
+@media print {
+  * {
+    transition: none !important;
+  }
+
+  .skip-link,
+  .demo-pending,
+  .site-header,
+  .site-footer,
+  .board,
+  .no-print {
+    display: none !important;
+  }
+
+  :root,
+  :root[data-theme="dark"],
+  .finish,
+  :root[data-theme="dark"] .finish,
+  .tint,
+  :root[data-theme="dark"] .tint {
+    --ground: #fff;
+    --raised: #fff;
+    --high: #fff;
+    --ink: #000;
+    --soft: #333;
+    --gold-text: #333;
+    --accent: #333;
+    --control: #777;
+    --frame: #fff;
+    --line: #bbb;
+    --line-strong: #999;
+    --text-body: 10pt;
+    --text-small: 9pt;
+    --text-label: 8pt;
+    --text-lead: 11pt;
+    --text-h4: 11pt;
+    --text-h3: 13pt;
+    --text-h2: 15pt;
+    --text-h1: 24pt;
+    --section: 1.25rem;
+  }
+
+  /* Backgrounds don't print, borders do. */
+  .entry-point::before {
+    width: 0;
+    height: 0;
+    border: 0.15rem solid #333;
+    background: none;
+  }
+
+  /* Page breaks inside a grid make entries overlap, so on paper the sheet is plain blocks. */
+  .sheet {
+    max-width: none;
+    padding: 0;
+    border: 0;
+  }
+
+  .sheet-block,
+  .sheet-block > div {
+    display: block;
+  }
+
+  .sheet-block {
+    padding-block: 0.9rem;
+  }
+
+  .sheet-block > div > * {
+    margin-top: 0.8rem;
+    break-inside: avoid;
+  }
+
+  .sheet-block h2,
+  .sheet-block h3 {
+    break-after: avoid;
+  }
+
+  /* A link on paper needs its address. */
+  .sheet-profiles {
+    column-gap: 1.25rem;
+  }
+
+  .sheet-profiles a[target] > * {
+    display: none;
+  }
+
+  .sheet-profiles a[target] {
+    font-size: 0;
+  }
+
+  .sheet-profiles a[target]::after {
+    content: attr(href);
+    font-size: var(--text-small);
+  }
+
+  .action--solid {
+    background: none;
+    color: #000;
+  }
+
+  .window,
+  .phone,
+  .bay,
+  .entry {
+    box-shadow: none !important;
+  }
+}
+
+/* High contrast mode replaces colors and drops backgrounds. Keep what carries meaning. */
+@media (forced-colors: active) {
+  :root,
+  :root[data-theme="dark"],
+  .finish,
+  :root[data-theme="dark"] .finish {
+    --ground: Canvas;
+    --raised: Canvas;
+    --high: Canvas;
+    --ink: CanvasText;
+    --soft: CanvasText;
+    --line: GrayText;
+    --accent: CanvasText;
+    --gold: Highlight;
+    --gold-text: CanvasText;
+  }
+
+  /* Logos keep their colors, so they keep their ground too. */
+  .org-logo::before {
+    forced-color-adjust: none;
+    --paper: #eef1f1;
+  }
+
+  .board {
+    display: none;
+  }
+
+  .skip-link,
+  .action--solid,
+  .range,
+  .nav-signal,
+  .contact-point,
+  .place-pad,
+  .state,
+  .state-outline,
+  .ramp,
+  .gate-zone,
+  .idea,
+  .disclosure::before {
+    forced-color-adjust: none;
+  }
+
+  .range {
+    color: CanvasText;
+  }
+
+  .metric-option[data-active] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .stage-tab[aria-selected="true"],
+  .key[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

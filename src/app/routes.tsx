@@ -1,68 +1,45 @@
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Route, Routes, useParams } from "react-router";
 
-import HomePage from "../pages/Home";
-import NotFoundPage from "../pages/NotFound";
-import ResumePage from "../pages/Resume";
-import { routesMeta, type RouteMeta } from "./routes-meta";
+import { lazyPage } from "@/app/lazy-page";
+import { findProject } from "@/content/projects";
 
-export interface RouteConfig extends RouteMeta {
-  element: JSX.Element;
+const HomePage = lazyPage(() => import("@/pages/Home"));
+const ProjectPage = lazyPage(() => import("@/pages/Project"));
+const ResumePage = lazyPage(() => import("@/pages/Resume"));
+const NotFoundPage = lazyPage(() => import("@/pages/NotFound"));
+
+/** Loads the code for a path ahead of rendering it. */
+export function preloadPath(path: string): Promise<void> {
+  if (path === "/") return HomePage.preload();
+  if (path === "/resume") return ResumePage.preload();
+  if (path.startsWith("/work/") && findProject(path.slice(6)))
+    return ProjectPage.preload();
+  return NotFoundPage.preload();
 }
 
-function HomeSectionRedirect({
-  section,
-  preserveProjectHash = false,
-}: {
-  section: "home" | "works" | "about" | "contact";
-  preserveProjectHash?: boolean;
-}) {
-  const location = useLocation();
-  const rawHash = decodeURIComponent(location.hash.replace(/^#/, ""));
-  const projectSlug = preserveProjectHash && rawHash ? rawHash : "";
+export const preloadAll = () =>
+  Promise.all(
+    [HomePage, ProjectPage, ResumePage, NotFoundPage].map((page) => page.preload()),
+  );
 
-  return (
-    <Navigate
-      replace
-      to={{
-        pathname: "/",
-        hash: `#${section}`,
-        search: projectSlug ? `?project=${encodeURIComponent(projectSlug)}` : "",
-      }}
-    />
+function ProjectRoute() {
+  const { slug = "" } = useParams();
+  const project = findProject(slug);
+  return project ? (
+    <ProjectPage key={project.slug} project={project} />
+  ) : (
+    <NotFoundPage />
   );
 }
 
-const routeElements: Record<string, JSX.Element> = {
-  "/": <HomePage />,
-  "/about": <HomeSectionRedirect section="about" />,
-  "/projects": <HomeSectionRedirect section="works" preserveProjectHash />,
-  "/skills": <HomeSectionRedirect section="about" />,
-  "/contact": <HomeSectionRedirect section="contact" />,
-  "/resume": <ResumePage />,
-  "*": <NotFoundPage />,
-};
-
-export const routeConfig: RouteConfig[] = routesMeta.map((route) => ({
-  ...route,
-  element: routeElements[route.path] ?? <NotFoundPage />,
-}));
-
+// Addresses from the previous site never get here: see address.ts.
 export function AppRoutes() {
-  const location = useLocation();
-
   return (
     <Routes>
-      {routeConfig.map((route) => (
-        <Route
-          key={route.path}
-          path={route.path}
-          element={
-            route.path === "/"
-              ? <HomePage key={`home-${location.key}`} />
-              : route.element
-          }
-        />
-      ))}
+      <Route path="/" element={<HomePage />} />
+      <Route path="/work/:slug" element={<ProjectRoute />} />
+      <Route path="/resume" element={<ResumePage />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

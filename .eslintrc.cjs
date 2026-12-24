@@ -6,7 +6,6 @@ module.exports = {
   },
   parser: "@typescript-eslint/parser",
   parserOptions: {
-    project: "./tsconfig.json",
     ecmaVersion: "latest",
     sourceType: "module",
     ecmaFeatures: {
@@ -36,4 +35,10 @@ module.exports = {
     "react-hooks/set-state-in-effect": "off",
     "react-hooks/exhaustive-deps": "warn",
   },
+  overrides: [
+    {
+      files: ["scripts/**", "tests/**", "*.config.*"],
+      env: { node: true, browser: true },
+    },
+  ],
 };

@@ -1,61 +1,47 @@
-import { Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { Board } from "@/board/Board";
+import { heroPlan } from "@/board/plans";
+import { AppLink } from "@/components/AppLink";
+import { Window } from "@/components/Window";
 
-import { Button } from "@/components/ui/button";
-import { PageSEO } from "@/app/seo";
-
-function NotFoundPage() {
+export default function NotFoundPage() {
   return (
-    <>
-      <PageSEO path="/404" />
-      <section
-        id="not-found"
-        aria-labelledby="not-found-title"
-        className="px-6 py-16 sm:px-8 lg:px-10"
-      >
-        <div className="mx-auto flex min-h-[calc(100svh-var(--header-height)-8rem)] max-w-5xl items-center justify-center">
-          <div className="cinematic-panel-strong relative w-full max-w-3xl overflow-hidden rounded-[2rem] px-8 py-10 text-center sm:px-10 sm:py-12">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  "radial-gradient(circle at 0% 0%, var(--cinematic-band-accent-a), transparent 26%), radial-gradient(circle at 100% 100%, var(--cinematic-band-accent-b), transparent 24%)",
-              }}
-            />
-            <div aria-hidden="true" className="cinematic-divider pointer-events-none absolute inset-x-0 top-0 h-px" />
-
-            <div className="relative z-10 mx-auto max-w-2xl">
-              <p className="text-[0.68rem] font-medium uppercase tracking-[0.28em] cinematic-text-quaternary">
-                404
-              </p>
-              <h1
-                id="not-found-title"
-                className="mt-5 text-[clamp(2.2rem,4vw,3.5rem)] font-light tracking-[0.01em] cinematic-text-primary"
-              >
-                Page not found
-              </h1>
-              <p className="mt-4 text-[1rem] leading-7 cinematic-text-tertiary">
-                That page might have shipped elsewhere. Head back to the portfolio to continue exploring the work.
-              </p>
-              <p className="mt-3 text-sm leading-6 cinematic-text-quaternary">
-                You can jump back into the homepage sections from the main navigation or return directly below.
-              </p>
-
-              <div className="mt-8 flex justify-center">
-                <Button asChild className="cinematic-btn-primary h-11 rounded-full px-5 text-sm hover:-translate-y-px">
-                  <Link to="/">
-                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                    Back to home
-                  </Link>
-                </Button>
-              </div>
+    <section aria-labelledby="missing" className="on-board">
+      <Board plan={heroPlan} light={[0.3, 0.7]} every={1100} drawIn />
+      <div className="page">
+        <div className="hero-grid" data-anchor="column">
+          <div className="hero-copy">
+            <h1 id="missing" tabIndex={-1} className="hero-title">
+              This page isn&rsquo;t connected
+            </h1>
+            <p className="mt-5 max-w-[28rem] text-lead text-soft">
+              It may have moved, or the address may be mistyped. Everything else still
+              works.
+            </p>
+            <p className="mt-7 flex flex-wrap gap-2.5">
+              <AppLink to="/#works" className="action action--solid">
+                See selected work
+              </AppLink>
+              <AppLink to="/" className="action">
+                Go home
+              </AppLink>
+            </p>
+          </div>
+          <div className="hero-mark">
+            <div data-anchor="mark" />
+          </div>
+          <div className="stage" aria-hidden="true">
+            <div data-anchor="window">
+              <Window label="404" detail="No such page">
+                <div className="stage-screen grid place-items-center">
+                  <span className="label text-[clamp(3rem,9vw,7rem)] text-[color:var(--line-strong)]">
+                    404
+                  </span>
+                </div>
+              </Window>
             </div>
           </div>
         </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }
-
-export default NotFoundPage;

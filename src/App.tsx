@@ -1,52 +1,40 @@
-import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { Suspense, useState, type MouseEvent } from "react";
+import { useLocation } from "react-router";
 
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { CustomCursor } from "@/components/CustomCursor";
-import { TechnicalBlueprintBackground } from "@/components/TechnicalBlueprintBackground";
+import { LoadBoundary } from "@/app/LoadBoundary";
+import { PageEffects } from "@/app/PageEffects";
 import { AppRoutes } from "@/app/routes";
+import { SiteFooter } from "@/components/SiteFooter";
+import { SiteHeader } from "@/components/SiteHeader";
 
-function ScrollRestoration() {
-  const { pathname } = useLocation();
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "auto" });
-  }, [pathname]);
-
-  return null;
+/** Moves without changing the URL, so Back still leaves the page. */
+function skipToContent(event: MouseEvent) {
+  event.preventDefault();
+  const main = document.getElementById("main");
+  main?.focus({ preventScroll: true });
+  main?.scrollIntoView({ behavior: "instant" });
 }
 
 export function App() {
   const { pathname } = useLocation();
-  const isHomeExperience = ["/", "/about", "/projects", "/contact", "/skills", "/resume"].includes(pathname);
+  // Differs from the URL while the code of the next page is still loading.
+  const [shownPath, setShownPath] = useState<string>();
 
   return (
-    <div
-      id="app-root"
-      data-home={isHomeExperience ? "true" : "false"}
-      className="relative flex min-h-screen flex-col overflow-x-hidden text-foreground"
-    >
-      {!isHomeExperience ? (
-        <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
-          <TechnicalBlueprintBackground />
-        </div>
-      ) : null}
-      <a
-        href="#app-main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:text-primary-foreground"
-      >
+    <>
+      <a href="#main" className="skip-link" onClick={skipToContent}>
         Skip to content
       </a>
-      {!isHomeExperience ? <Header /> : null}
-      <main id="app-main" className={`relative z-10 flex-1 ${isHomeExperience ? "" : "pt-[var(--header-height)]"}`}>
-        <AppRoutes />
+      <SiteHeader shownPath={shownPath} />
+      <main id="main" tabIndex={-1}>
+        <LoadBoundary key={pathname}>
+          <Suspense fallback={<div className="min-h-screen" />}>
+            <AppRoutes />
+            <PageEffects onShown={setShownPath} />
+          </Suspense>
+        </LoadBoundary>
       </main>
-      {!isHomeExperience ? <Footer /> : null}
-      <CustomCursor />
-      <ScrollRestoration />
-    </div>
+      <SiteFooter />
+    </>
   );
 }
-
-export default App;

@@ -1,34 +1,55 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import { BrowserRouter } from "react-router-dom";
-import { HelmetProvider } from "react-helmet-async";
+import { createRoot, hydrateRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router";
 
-import App from "./App";
-import "./index.css";
-import { ThemeProvider, initializeTheme } from "@/lib/theme";
-
-initializeTheme();
+import { App } from "@/App";
+import { currentAddress } from "@/app/address";
+import { applyHead, getMeta } from "@/app/meta";
+import { preloadAll, preloadPath } from "@/app/routes";
+import "@/styles/index.css";
 
 const container = document.getElementById("root");
+if (!container) throw new Error("Missing #root element");
 
-if (!container) {
-  throw new Error("Failed to find the root element");
-}
+history.replaceState(history.state, "", currentAddress(window.location));
+const path = window.location.pathname;
+// The prerenderer records which path each HTML file was built for. The host answers unknown
+// URLs with the home page, so only hydrate when the markup really belongs to this URL.
+const isPrerendered = document.documentElement.dataset.path === path;
 
-createRoot(container).render(
+// Without `useTransitions={false}` the router defers its update past the end of a view
+// transition's callback, and the browser would animate the old page into itself.
+const app = (
   <StrictMode>
-    <HelmetProvider>
-      <BrowserRouter>
-        <ThemeProvider>
-          <App />
-        </ThemeProvider>
-      </BrowserRouter>
-    </HelmetProvider>
-  </StrictMode>,
+    <BrowserRouter useTransitions={false}>
+      <App />
+    </BrowserRouter>
+  </StrictMode>
 );
 
-requestAnimationFrame(() => {
-  requestAnimationFrame(() => {
-    window.dispatchEvent(new Event("jc:app-mounted"));
-  });
-});
+function start(root: HTMLElement) {
+  if (isPrerendered) {
+    hydrateRoot(root, app);
+  } else {
+    root.replaceChildren();
+    applyHead(getMeta(path));
+    createRoot(root).render(app);
+  }
+  delete document.documentElement.dataset.wait;
+
+  // The other pages are a few kilobytes each. Having them makes every later click instant, and
+  // keeps an open tab working after a deploy has replaced the files.
+  const loadRest = () => setTimeout(() => void preloadAll().catch(() => {}), 1500);
+  if (document.readyState === "complete") loadRest();
+  else window.addEventListener("load", loadRest, { once: true });
+}
+
+// Not a top-level await: page chunks import from this one, so awaiting them here would deadlock.
+void preloadPath(path).then(
+  () => start(container),
+  () => {
+    // This page's code is missing. If the right page is already there, prerendered, it can
+    // still be read. Otherwise start anyway, and let LoadBoundary reload or explain.
+    if (!isPrerendered) start(container);
+  },
+);

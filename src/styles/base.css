@@ -1,0 +1,111 @@
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../assets/fonts/instrument-sans.woff2") format("woff2");
+  font-weight: 400 650;
+  font-stretch: 85% 100%;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Martian Mono";
+  src: url("../assets/fonts/martian-mono.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+}
+
+/* Arial, scaled to Instrument Sans's metrics so text doesn't move when the font arrives. */
+@font-face {
+  font-family: "Instrument Sans Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Roboto");
+  size-adjust: 101%;
+  ascent-override: 96%;
+  descent-override: 24.8%;
+  line-gap-override: 0%;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: calc(var(--header) + 0.5rem);
+    -webkit-text-size-adjust: 100%;
+    background: var(--ground);
+  }
+
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font: 400 var(--text-body) / 1.58 var(--font);
+    font-synthesis: none;
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  /* Lets long words wrap inside grids instead of widening the page, e.g. at 200% text size. */
+  :where(.grid) > * {
+    min-width: 0;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 500;
+    font-stretch: 90%;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+  }
+
+  h3,
+  h4 {
+    letter-spacing: -0.02em;
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--gold);
+    color: #14100a;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* Targets that only receive focus from a script, to mark where reading continues. */
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+
+  /* Hidden only while main.tsx works out what an unknown URL should show. */
+  html[data-wait] #root {
+    visibility: hidden;
+    animation: show-anyway 0s 4s forwards;
+  }
+
+  @keyframes show-anyway {
+    to {
+      visibility: visible;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
+    }
+
+    html[data-wait] #root {
+      animation-delay: 4s !important;
+    }
+  }
+}

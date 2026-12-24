@@ -1,0 +1,1421 @@
+.tint {
+  --accent: var(--accent-light);
+}
+
+:root[data-theme="dark"] .tint {
+  --accent: var(--accent-dark);
+}
+
+.section-head {
+  display: grid;
+  gap: 0.75rem 3rem;
+  margin-bottom: clamp(1.75rem, 3vw, 2.75rem);
+}
+
+@media (min-width: 64rem) {
+  .section-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+}
+
+/* Hero ------------------------------------------------------------------------------ */
+
+/* Sized so that each of its two sentences keeps to one line. */
+.hero-title {
+  font-size: min(0.25rem + 8.3vw, 3.4rem);
+  line-height: 1.04;
+}
+
+.hero-grid {
+  display: grid;
+  padding-block: clamp(2.5rem, 7vw, 3.5rem) clamp(3rem, 7vw, 4.5rem);
+}
+
+.hero-mark {
+  padding-block: 1.75rem 2.25rem;
+}
+
+.hero-mark > div {
+  width: calc(var(--size) * 1.162);
+  height: var(--size);
+  --size: 4.75rem;
+}
+
+/* The controls come first in the document, so that the keyboard reaches them first. */
+.stage {
+  display: flex;
+  flex-direction: column-reverse;
+  min-width: 0;
+}
+
+/* The cards behind the first one look over its top edge. Their places are in stage/turn.ts. */
+.stage-cards {
+  position: relative;
+  isolation: isolate;
+  margin-top: 3.4rem;
+}
+
+.stage-card {
+  --bar: calc(2.1rem + 1px);
+  position: relative;
+  transform-origin: 50% 0;
+}
+
+.stage-card:not(:first-child) {
+  position: absolute;
+  inset: 0;
+}
+
+.stage-card:not([data-depth="0"]) {
+  cursor: pointer;
+}
+
+.stage-card a {
+  display: block;
+  border-radius: var(--radius-large);
+}
+
+.stage-fold {
+  overflow: clip;
+  border-radius: var(--radius-large);
+}
+
+.stage-shadow,
+.stage-edge,
+.stage-shade {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-large);
+  pointer-events: none;
+}
+
+.stage-shadow {
+  box-shadow:
+    0 0.75rem 1.5rem -0.5rem hsl(var(--shadow) / calc(var(--shadow-strength) * 0.75)),
+    0 2.5rem 5rem -1.5rem hsl(var(--shadow) / var(--shadow-strength));
+}
+
+.stage-card .window {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent);
+}
+
+/* What the lower edge of a window casts on the one it uncovers. */
+.stage-edge::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1.5rem;
+  border-radius: inherit;
+  box-shadow: 0 0.35rem 1rem -0.25rem hsl(var(--shadow) / var(--shadow-strength));
+}
+
+/* Cards further back stand in the shade. */
+.stage-shade {
+  background: var(--ground);
+}
+
+.stage-screen {
+  aspect-ratio: 1 / 0.86;
+  background: var(--raised);
+}
+
+.stage-screen img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus);
+}
+
+.stage-image {
+  height: 100%;
+}
+
+/* In place of a screenshot that can't be loaded. */
+.stage-image[data-failed] {
+  display: grid;
+  place-items: center;
+}
+
+.stage .stage-image[data-failed] img {
+  width: min(4rem, 40%);
+  height: auto;
+}
+
+.stage-phone {
+  display: none;
+}
+
+.stage-controls {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.stage-tabs {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.stage-play {
+  display: grid;
+  order: 1;
+  flex: none;
+  width: 2.25rem;
+  place-items: center;
+  border-radius: var(--radius);
+  color: var(--soft);
+  transition:
+    color var(--fast) var(--ease),
+    background-color var(--fast) var(--ease);
+}
+
+.stage-play:hover {
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+  color: var(--ink);
+}
+
+.stage-play .icon-play path {
+  fill: currentColor;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-play {
+    display: none;
+  }
+}
+
+.stage-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+  font-size: var(--text-small);
+  line-height: 1.3;
+  transition:
+    border-color var(--fast) var(--ease),
+    background-color var(--fast) var(--ease);
+}
+
+.stage-tab:hover {
+  border-color: var(--line-strong);
+}
+
+.stage-tab[aria-selected="true"] {
+  border-color: color-mix(in oklab, var(--accent) 65%, var(--ground));
+  background: color-mix(in oklab, var(--mask) 12%, var(--raised));
+}
+
+/* The contact that joins the chosen product to the window above it. */
+.stage-tab::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 1.6rem;
+  width: 0.7rem;
+  height: 1rem;
+  border-inline: 2px solid var(--accent);
+  opacity: 0;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition:
+    transform var(--base) var(--ease),
+    opacity var(--fast) var(--ease);
+}
+
+.stage-tab[aria-selected="true"]::before {
+  opacity: 1;
+  transform: none;
+}
+
+/* How much of its time in front has passed. */
+.stage-time {
+  position: absolute;
+  right: 0.6rem;
+  bottom: -1px;
+  left: 0.6rem;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.product-mark {
+  width: 1.75rem;
+  height: 1.75rem;
+  object-fit: contain;
+}
+
+@media (max-width: 39.99rem) {
+  .stage-tab {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.6rem 0.25rem;
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 22.49rem) {
+  .stage-controls {
+    gap: 0.2rem;
+  }
+
+  .stage-tabs {
+    gap: 0.3rem;
+  }
+
+  .stage-tab {
+    padding-inline: 0;
+    font-size: 0.8125rem;
+  }
+
+  .stage-play {
+    width: 1.75rem;
+  }
+}
+
+@media (min-width: 40rem) {
+  .stage-screen {
+    aspect-ratio: 1440 / 850;
+  }
+
+  .stage-screen img {
+    object-position: 50% 0;
+  }
+}
+
+@media (min-width: 64rem) {
+  .hero-grid {
+    grid-template: auto 1fr / minmax(0, 0.8fr) minmax(0, 1fr);
+    column-gap: clamp(2.5rem, 5vw, 4.5rem);
+    min-height: min(50rem, 100svh - var(--header));
+    padding-block: clamp(2.5rem, 7vh, 4.5rem) 3rem;
+  }
+
+  .hero-title {
+    font-size: min(0.25rem + 3.5vw, 3.6rem);
+  }
+
+  .hero-copy {
+    padding-top: clamp(0.5rem, 2.5vh, 2rem);
+  }
+
+  .hero-mark {
+    grid-row: 2;
+    align-self: end;
+    padding-block: 2.5rem 0.75rem;
+  }
+
+  .hero-mark > div {
+    --size: 11.5rem;
+    margin-left: 0.25rem;
+  }
+
+  .stage {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    align-self: center;
+    margin-right: 2.5rem;
+  }
+
+  .stage-phone {
+    position: absolute;
+    right: -2.6rem;
+    bottom: -1.75rem;
+    z-index: 5;
+    display: block;
+    width: 21%;
+  }
+
+  .stage-phone-screen {
+    position: relative;
+    overflow: clip;
+    aspect-ratio: 1170 / 2532;
+    border-radius: 1.15rem;
+    background: var(--raised);
+  }
+
+  .stage-phone-screen > div {
+    position: absolute;
+    inset: 0;
+  }
+
+  .stage-phone img {
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+  }
+
+  /* The tabs end where the phone begins, and the button has the corner between them. */
+  .stage-controls {
+    --phone: 21%;
+    margin-top: 1.1rem;
+    padding-right: calc(var(--phone) - 2.75rem);
+  }
+
+  /* Clear of the phone, which reaches a little below the windows. */
+  .stage-play {
+    align-self: end;
+    height: 2.75rem;
+  }
+}
+
+@media (min-width: 64rem) and (max-width: 82rem) {
+  .stage-controls {
+    --phone: 17%;
+  }
+
+  .stage-tab {
+    gap: 0.5rem;
+    padding-inline: 0.55rem;
+    font-size: 0.8125rem;
+  }
+
+  .stage-tab .product-mark {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  .stage-tab .text-soft {
+    display: none;
+  }
+}
+
+/* Selected work: each product on its own board --------------------------------------------- */
+
+.bay-row {
+  padding-block: 0.75rem;
+}
+
+.bay {
+  display: grid;
+  gap: 2rem;
+  overflow: clip;
+  padding: clamp(1.25rem, 3.4vw, 2.75rem);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-large);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent),
+    0 1.5rem 3rem -1.5rem hsl(var(--shadow) / calc(var(--shadow-strength) * 0.8));
+}
+
+.bay-text {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  max-width: 34rem;
+}
+
+@media (min-width: 64rem) {
+  .bay {
+    column-gap: clamp(2rem, 3.6vw, 3.25rem);
+  }
+
+  .bay--applictus {
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    height: clamp(30rem, 39.5vw, 35.5rem);
+  }
+
+  .bay--giftperch {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+    height: clamp(31rem, 39.5vw, 35.5rem);
+  }
+
+  .bay--giftperch .bay-text {
+    order: 2;
+  }
+
+  .bay--statestats {
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  }
+}
+
+.why,
+.gift {
+  position: relative;
+}
+
+.why-dashboard {
+  width: 100%;
+  aspect-ratio: 1440 / 830;
+  object-fit: cover;
+  object-position: 0 0;
+}
+
+.why-phone {
+  display: none;
+}
+
+/* A whole dashboard can't be read at this size, but the same screen on a phone can. */
+@media (max-width: 39.99rem) {
+  .why {
+    height: 22rem;
+    margin-bottom: calc(clamp(1.25rem, 3.4vw, 2.75rem) * -1);
+    overflow: hidden;
+  }
+
+  .why-list,
+  .why-panel {
+    display: none;
+  }
+
+  .why-phone {
+    display: block;
+    width: 15rem;
+    margin-inline: auto;
+  }
+}
+
+.why-panel {
+  width: min(82%, 21rem);
+  margin: -0.5rem 0 calc(clamp(1.25rem, 3.4vw, 2.75rem) * -1) auto;
+}
+
+.why-reason {
+  width: 100%;
+  aspect-ratio: 1040 / 880;
+  object-fit: cover;
+  object-position: 0 0;
+}
+
+.why-trace {
+  display: none;
+}
+
+/*
+ * The panel covers only the date column of the dashboard. The trace starts at the status it
+ * explains, whose position is a fraction of the screenshot.
+ */
+@media (min-width: 64rem) {
+  .why-list {
+    width: 82%;
+  }
+
+  .why-dashboard {
+    aspect-ratio: 1440 / 900;
+  }
+
+  .why-panel {
+    position: absolute;
+    z-index: 1;
+    top: 10.75rem;
+    left: 61%;
+    width: 39%;
+    margin: 0;
+  }
+
+  .why-reason {
+    aspect-ratio: auto;
+  }
+
+  .why-trace {
+    position: absolute;
+    top: 85.1%;
+    left: 68.4%;
+    display: block;
+    width: 8%;
+    height: 2px;
+    background: var(--accent-light);
+  }
+
+  .why-trace::before {
+    content: "";
+    position: absolute;
+    top: -3px;
+    left: -4px;
+    width: 8px;
+    height: 8px;
+    border: 2px solid var(--accent-light);
+    border-radius: 50%;
+    background: #fff;
+  }
+}
+
+.gift-window {
+  width: 86%;
+}
+
+.gift-screen {
+  width: 100%;
+  aspect-ratio: 1712 / 1440;
+  object-fit: cover;
+  object-position: 0 0;
+}
+
+.gift-phone {
+  position: absolute;
+  right: 0;
+  bottom: -2.5rem;
+  width: 31%;
+}
+
+@media (min-width: 64rem) {
+  .gift {
+    height: 100%;
+  }
+
+  .gift-window {
+    width: 84%;
+  }
+
+  .gift-phone {
+    top: 7.5rem;
+    bottom: auto;
+    width: 13.5rem;
+  }
+}
+
+/* Layers settle into place as they come into view: the nearer one travels further. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 64rem) {
+    .why-panel,
+    .gift-phone {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: translateY(4.5rem);
+  }
+}
+
+/* More projects ------------------------------------------------------------------------------ */
+
+.tiles {
+  display: grid;
+  gap: 1rem;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: clip;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: var(--raised);
+  transition: border-color var(--base) var(--ease);
+}
+
+.tile:hover {
+  border-color: color-mix(in oklab, var(--accent) 60%, var(--ground));
+}
+
+.tile-picture {
+  position: relative;
+  display: block;
+  height: 11.5rem;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(circle, var(--trace-edge) 0.75px, transparent 1.25px) center top /
+      1.25rem 1.25rem,
+    var(--ground);
+}
+
+.tile-window {
+  position: absolute;
+  inset: 1.75rem 1.75rem auto;
+  transition: transform var(--slow) var(--ease);
+}
+
+.tile-screen {
+  width: 100%;
+  min-height: 11rem;
+  object-fit: cover;
+  object-position: 0 0;
+}
+
+.tile-pair {
+  position: absolute;
+  inset: 1.75rem;
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.tile-pair img {
+  height: 100%;
+  width: auto;
+  border: 1px solid var(--frame-line);
+  border-radius: var(--radius);
+  image-rendering: pixelated;
+}
+
+@media (max-width: 39.99rem) {
+  .tiles {
+    gap: 0.75rem;
+  }
+
+  .tile {
+    flex-direction: row;
+  }
+
+  .tile-picture {
+    width: 6.75rem;
+    height: auto;
+    flex: none;
+    border-right: 1px solid var(--line);
+    border-bottom: 0;
+  }
+
+  .tile-window {
+    inset: 1rem -4rem auto 0.9rem;
+    border-radius: var(--radius);
+  }
+
+  .tile-window .window-bar {
+    min-height: 0.8rem;
+  }
+
+  .tile-window .window-bar > * {
+    visibility: hidden;
+  }
+
+  .tile-pair {
+    inset: 1rem 0.9rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .tile-pair img {
+    width: 100%;
+    height: auto;
+  }
+
+  .tile .tile-text {
+    padding: 0.9rem 1rem 1rem;
+  }
+}
+
+.tile-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 1.15rem 1.25rem 1.3rem;
+}
+
+@media (hover: hover) {
+  .tile:hover .tile-window {
+    transform: translateY(-0.6rem);
+  }
+}
+
+@media (min-width: 40rem) {
+  .tile-picture {
+    height: 13.5rem;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .tile-place:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 64rem) {
+  .tiles {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .tile-place {
+    grid-column: span 4;
+  }
+
+  .tile-place:is(:nth-child(1), :nth-child(7)) {
+    grid-column: span 7;
+  }
+
+  .tile-place:is(:nth-child(2), :nth-child(6)) {
+    grid-column: span 5;
+  }
+
+  .tile-place:is(:nth-child(1), :nth-child(2), :nth-child(6), :nth-child(7))
+    .tile-picture {
+    height: 17rem;
+  }
+}
+
+/* Experience ------------------------------------------------------------------------------------ */
+
+.timeline {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.timeline-spine {
+  display: none;
+}
+
+.timeline-entries {
+  container: entries / inline-size;
+  display: grid;
+  gap: 1rem;
+}
+
+.entry {
+  position: relative;
+  padding: clamp(1.25rem, 2.2vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: var(--raised);
+}
+
+.entry[data-current] {
+  border-color: var(--line-strong);
+  background: linear-gradient(var(--high), var(--raised));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent),
+    0 1.25rem 2.5rem -1.25rem hsl(var(--shadow) / calc(var(--shadow-strength) * 0.7));
+}
+
+/* The logo stands beside the title and the organization. The rest of the entry keeps its own
+   edge. */
+.entry-head {
+  --logo: 2.625rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "logo title" "logo org" ". dates" ". place";
+  gap: 0.2rem 0.75rem;
+  align-items: baseline;
+}
+
+.entry-head > h3 {
+  grid-area: title;
+}
+
+.entry-org {
+  grid-area: org;
+}
+
+.entry-dates {
+  grid-area: dates;
+  margin-top: 0.25rem;
+  color: var(--gold-text);
+  white-space: nowrap;
+}
+
+.entry-place {
+  grid-area: place;
+}
+
+/* `--size` evens out how large each shape looks: a full disc outweighs an open figure. */
+.org-logo {
+  position: relative;
+  grid-area: logo;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: calc(var(--logo) * 0.94);
+  height: var(--logo);
+}
+
+.org-logo img {
+  position: relative;
+  width: auto;
+  height: calc(var(--logo) * var(--size, 1));
+  max-width: none;
+}
+
+.org-logo[data-org="njit"] {
+  --size: 0.94;
+}
+
+/* MicoByte and NJIT were drawn for white paper: navy shapes and a black shield vanish on a dark
+   card. There they get a pale ground in the outline of the logo itself. */
+:root[data-theme="dark"] .org-logo {
+  --paper: #eef1f1;
+}
+
+:root[data-theme="dark"] .org-logo[data-org="micobyte"] {
+  --size: 0.9;
+}
+
+.org-logo:not([data-org="virtus"])::before {
+  content: "";
+  position: absolute;
+  background: var(--paper, transparent);
+}
+
+.org-logo[data-org="micobyte"]::before {
+  height: calc(var(--logo) * 1.04);
+  aspect-ratio: 742 / 955;
+  clip-path: polygon(50% 0, 100% 23.5%, 100% 76.5%, 50% 100%, 0 76.5%, 0 23.5%);
+}
+
+/* Inside the red ring, so that no pale edge shows around it. */
+.org-logo[data-org="njit"]::before {
+  width: calc(var(--logo) * 0.88);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+@media (min-width: 40rem) {
+  .entry-head {
+    --logo: 3rem;
+    column-gap: 0.9rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  .entry-head {
+    --logo: 3.25rem;
+    column-gap: 1rem;
+  }
+}
+
+/* Dates and place move to the right, each level with a line on the left, once both fit. */
+@container entries (min-width: 29.5rem) {
+  .entry-head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "logo title dates" "logo org place";
+  }
+
+  .entry-dates {
+    margin-top: 0;
+  }
+
+  .entry-dates,
+  .entry-place {
+    text-align: right;
+  }
+
+  /* Without a place, a long name may use its room. */
+  .entry-org:not(:has(~ .entry-place)) {
+    grid-column-end: -1;
+  }
+}
+
+.entry-point {
+  position: relative;
+  padding-left: 1.15rem;
+}
+
+.entry-point::before {
+  content: "";
+  position: absolute;
+  top: 0.62em;
+  left: 0;
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 1px;
+  background: var(--line-strong);
+}
+
+.entry-tools {
+  margin-top: 1.15rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 64rem) {
+  .timeline {
+    grid-template-columns: minmax(0, 20rem) 2.5rem minmax(0, 1fr);
+    gap: 0 2.75rem;
+  }
+
+  .timeline-head {
+    position: sticky;
+    top: calc(var(--header) + 3rem);
+    align-self: start;
+  }
+
+  .timeline-spine {
+    display: block;
+    margin-top: 0.5rem;
+  }
+
+  /* From the spine to each entry. */
+  .entry::before {
+    content: "";
+    position: absolute;
+    top: 2.35rem;
+    right: 100%;
+    width: 3.2rem;
+    height: 2px;
+    background: color-mix(in oklab, var(--gold) 55%, var(--ground));
+  }
+
+  .entry::after {
+    content: "";
+    position: absolute;
+    top: calc(2.35rem - 0.4rem);
+    left: -4.45rem;
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    background: var(--ground);
+  }
+
+  .entry[data-current]::after {
+    background: var(--gold);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--gold) 20%, transparent);
+  }
+}
+
+/* Technical expertise ------------------------------------------------------------------------------ */
+
+.patch {
+  background: none;
+}
+
+.patch > .board::before {
+  display: none;
+}
+
+/* Up to eight lanes share the gap under a row of keys. */
+.patch :is(.trace-body, .trace-shade) {
+  stroke-width: 1.1;
+}
+
+.patch :is(.trace-edge, .sheen-gold) {
+  stroke-width: 0.5;
+}
+
+.patch-group {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.key {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.8rem 0.4rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(var(--high), var(--raised));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent),
+    0 1px 2px hsl(var(--shadow) / 0.25);
+  font-size: var(--text-small);
+  font-weight: 500;
+  transition:
+    border-color var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+
+.key svg {
+  fill: currentColor;
+  color: var(--soft);
+  transition: color var(--fast) var(--ease);
+}
+
+.key:hover {
+  border-color: var(--line-strong);
+}
+
+.key:active {
+  transform: translateY(1px);
+}
+
+.key[aria-pressed="true"] {
+  border-color: var(--gold);
+}
+
+.key[aria-pressed="true"] svg {
+  color: var(--gold-text);
+}
+
+.patch-answer {
+  padding: 0.85rem 1rem 0.6rem;
+  border: 1px solid color-mix(in oklab, var(--gold) 55%, var(--ground));
+  border-radius: var(--radius);
+  background: var(--raised);
+  font-size: var(--text-small);
+}
+
+.patch-places {
+  display: none;
+  align-self: start;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: var(--raised);
+}
+
+.place {
+  display: grid;
+  grid-template-columns: 0.75rem auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.35rem 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: var(--text-small);
+  transition:
+    color var(--base) var(--ease),
+    background-color var(--fast) var(--ease);
+}
+
+.place:hover {
+  background: var(--high);
+}
+
+.place svg {
+  opacity: 0;
+  transition: opacity var(--fast) var(--ease);
+}
+
+.place:is(:hover, :focus-visible) svg {
+  opacity: 1;
+}
+
+.place-kind {
+  text-align: right;
+}
+
+.place-pad {
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1.5px solid var(--control);
+  border-radius: 50%;
+  transition:
+    background-color var(--base) var(--ease),
+    border-color var(--base) var(--ease);
+}
+
+.place[data-lit] {
+  color: var(--ink);
+  font-weight: 550;
+}
+
+.place[data-lit] .place-kind {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.place[data-lit] .place-pad {
+  border-color: var(--gold);
+  background: var(--gold);
+}
+
+@media (min-width: 64rem) {
+  .patch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24.5rem);
+    gap: 4rem;
+  }
+
+  .patch-group {
+    grid-template-columns: 6.75rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: baseline;
+  }
+
+  .patch-answer {
+    display: none;
+  }
+
+  .patch-places {
+    display: block;
+  }
+}
+
+/* About ------------------------------------------------------------------------------------------------ */
+
+/* The page closes on expertise, about and contact, so these follow each other sooner. */
+.tools-section {
+  padding-block: var(--section) calc(var(--section) * 0.7);
+}
+
+.about-section {
+  padding-block: calc(var(--section) * 0.7) calc(var(--section) * 0.5);
+}
+
+.about {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.photo {
+  border: 1px solid var(--frame-line);
+  border-radius: var(--radius-large);
+}
+
+.about figcaption {
+  margin-top: 0.7rem;
+  color: var(--soft);
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+
+.about-title {
+  margin-top: 1rem;
+  font-size: clamp(1.9375rem, 1.6rem + 1.35vw, 3rem);
+  line-height: 1.08;
+  text-wrap: pretty;
+}
+
+.about-lead {
+  color: var(--ink);
+  font-size: clamp(1.25rem, 0.85rem + 1.13vw, 1.875rem);
+  line-height: 1.42;
+  letter-spacing: -0.012em;
+}
+
+.about-text {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  color: var(--soft);
+  font-size: clamp(1.0625rem, 0.9375rem + 0.35vw, 1.25rem);
+  line-height: 1.6;
+}
+
+.about-facts {
+  display: grid;
+  gap: 1rem 2.5rem;
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-small);
+}
+
+.about-facts dt {
+  color: var(--soft);
+}
+
+.about-facts dd {
+  margin-top: 0.15rem;
+}
+
+.about-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem;
+}
+
+/* A phone opens on the heading and the portrait, and closes on the two older pictures. */
+@media (max-width: 35.99rem) {
+  .about-photos {
+    display: contents;
+  }
+
+  .about-portrait {
+    width: min(17rem, 78%);
+  }
+
+  .about-lead {
+    text-wrap: balance;
+  }
+
+  .about-facts {
+    gap: 0.5rem;
+  }
+
+  .about-facts > div {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: baseline;
+  }
+
+  .about-facts dd {
+    margin-top: 0;
+  }
+
+  .about-pair {
+    order: 1;
+    margin-top: 0.25rem;
+  }
+}
+
+/* A tablet sets all three in one row. The widths follow the shapes, so the heights match. */
+@media (min-width: 36rem) {
+  .about-photos {
+    display: grid;
+    grid-template-columns: 1fr 0.8fr 0.8fr;
+    gap: 0.875rem;
+  }
+
+  .about-photos > .about-pair {
+    display: contents;
+  }
+
+  .about-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 48rem) {
+  .about-text {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .about {
+    grid-template: auto 1fr / clamp(20rem, 25vw, 22.5rem) minmax(0, 1fr);
+    gap: 1.75rem clamp(3.5rem, 6vw, 5.5rem);
+  }
+
+  .about-photos {
+    grid-row: 1 / 3;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .about-photos > .about-pair {
+    display: grid;
+  }
+
+  .about-head,
+  .about-body {
+    grid-column: 2;
+  }
+
+  /* The heading, the lead and the divider run on to the edge. These stop at a readable line. */
+  .about-text {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    max-width: 30rem;
+  }
+}
+
+@media (min-width: 72rem) {
+  .about {
+    row-gap: 2.25rem;
+  }
+
+  .about-title {
+    margin-top: 1.25rem;
+  }
+
+  .about-text {
+    gap: 1.5rem;
+    max-width: 46rem;
+    margin-top: 2.5rem;
+    line-height: 1.65;
+  }
+
+  .about-facts {
+    margin-top: 3.25rem;
+    padding-top: 1.75rem;
+  }
+
+  .about-facts dd {
+    margin-top: 0.25rem;
+    font-size: var(--text-body);
+  }
+}
+
+@media (min-width: 86rem) {
+  .about {
+    row-gap: 2.75rem;
+  }
+
+  .about-text {
+    margin-top: 3rem;
+  }
+
+  .about-facts {
+    margin-top: 4.25rem;
+  }
+}
+
+/* Contact ------------------------------------------------------------------------------------------------- */
+
+.contact {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.contact-panel {
+  margin-top: 2rem;
+  padding: clamp(1.1rem, 2.2vw, 1.75rem);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-large);
+  background: linear-gradient(var(--high), var(--raised));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent),
+    0 1.5rem 3rem -1.5rem hsl(var(--shadow) / var(--shadow-strength));
+}
+
+.contact-links {
+  display: grid;
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.contact-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3rem;
+  border-bottom: 1px solid var(--line);
+  transition: color var(--fast) var(--ease);
+}
+
+.contact-links li:last-child a {
+  border-bottom: 0;
+}
+
+.contact-links svg {
+  color: var(--soft);
+}
+
+.contact-links a:hover {
+  color: var(--gold-text);
+}
+
+.contact-mark {
+  display: grid;
+  justify-items: start;
+}
+
+.contact-mark > div {
+  --size: 8rem;
+  width: calc(var(--size) * 1.162);
+  height: var(--size);
+}
+
+@media (min-width: 40rem) {
+  .contact-links {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2rem;
+  }
+
+  .contact-links li:nth-last-child(2) a {
+    border-bottom: 0;
+  }
+}
+
+@media (min-width: 64rem) {
+  .contact {
+    grid-template-columns: minmax(0, 36rem) minmax(0, 1fr);
+    column-gap: 6rem;
+  }
+
+  .contact-mark {
+    align-items: center;
+    justify-items: center;
+  }
+
+  .contact-mark > div {
+    --size: min(17rem, 21vw);
+  }
+}

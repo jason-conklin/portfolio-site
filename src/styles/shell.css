@@ -1,0 +1,357 @@
+.page {
+  width: 100%;
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left))
+    max(var(--gutter), env(safe-area-inset-right));
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 60;
+  inset: 0.75rem auto auto var(--gutter);
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--ground);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Text ------------------------------------------------------------------------- */
+
+/* What would be printed on the board: short facts, never sentences. */
+.label {
+  font: 400 var(--text-label) / 1.5 var(--mono);
+  letter-spacing: 0.01em;
+}
+
+.link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  transition: text-decoration-color var(--fast) var(--ease);
+}
+
+.link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Buttons ------------------------------------------------------------------------ */
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: linear-gradient(var(--high), var(--raised));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 9%, transparent),
+    0 1px 2px hsl(var(--shadow) / 0.2);
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 550;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  transition:
+    border-color var(--fast) var(--ease),
+    background-color var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+
+.action:hover {
+  border-color: var(--accent);
+}
+
+.action:active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 39.99rem) {
+  .action {
+    padding-inline: 0.85rem;
+  }
+}
+
+.action--solid {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ground);
+}
+
+.action--solid:hover {
+  border-color: var(--ink);
+  background: color-mix(in oklab, var(--ink) 88%, var(--ground));
+}
+
+/* The arrow leans the way the link goes. */
+.action svg {
+  transition: transform var(--base) var(--ease);
+}
+
+@media (hover: hover) {
+  a.action:hover .icon-right {
+    transform: translateX(0.2rem);
+  }
+
+  a.action:hover .icon-external {
+    transform: translate(0.1rem, -0.1rem);
+  }
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius);
+  color: var(--soft);
+  transition:
+    color var(--fast) var(--ease),
+    background-color var(--fast) var(--ease);
+}
+
+.icon-button:hover {
+  background: var(--high);
+  color: var(--ink);
+}
+
+/* A plated contact: marks what is live, selected or current. */
+.contact-point {
+  display: inline-block;
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 1.5px;
+  background: var(--gold);
+}
+
+/* Header --------------------------------------------------------------------------- */
+
+.mark {
+  display: inline-flex;
+  height: 1em;
+  color: var(--gold);
+  font-size: 1.5rem;
+}
+
+.mark svg {
+  width: auto;
+  height: 100%;
+  fill: currentColor;
+}
+
+.site-header {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--ground) 84%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  height: var(--header);
+  padding-inline: 0.85rem;
+  color: var(--soft);
+  font-size: var(--text-small);
+  transition: color var(--fast) var(--ease);
+}
+
+.nav-link:is(:hover, [aria-current]) {
+  color: var(--ink);
+}
+
+/* The header's lower edge is a trace, and this is the signal on it. */
+.nav-signal {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 1px;
+  height: 2px;
+  background: var(--gold);
+  opacity: 0;
+  transform: translateX(var(--from, 0)) scaleX(var(--span, 0));
+  transform-origin: left;
+  transition:
+    transform var(--slow) var(--ease),
+    opacity var(--base) var(--ease);
+}
+
+.nav-signal[data-on] {
+  opacity: 1;
+}
+
+/* Dialogs ---------------------------------------------------------------------------- */
+
+dialog {
+  color: var(--ink);
+}
+
+.menu,
+.lightbox {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--ground);
+  opacity: 1;
+  transition: opacity var(--base) var(--ease);
+}
+
+@starting-style {
+  .menu[open],
+  .lightbox[open] {
+    opacity: 0;
+  }
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.menu-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.75rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.5rem;
+  font-stretch: 90%;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.menu-link[aria-current] .contact-point {
+  visibility: visible;
+}
+
+.menu-link .contact-point {
+  visibility: hidden;
+}
+
+/* The menu fits a phone on its side. */
+@media (max-height: 30rem) {
+  .menu ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2rem;
+  }
+
+  .menu-link {
+    min-height: 3rem;
+    font-size: 1.25rem;
+  }
+}
+
+/* Product windows ---------------------------------------------------------------------- */
+
+.window {
+  position: relative;
+  overflow: clip;
+  border: 1px solid var(--frame-line);
+  border-radius: var(--radius-large);
+  background: var(--frame);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent),
+    0 0.75rem 1.5rem -0.5rem hsl(var(--shadow) / calc(var(--shadow-strength) * 0.75)),
+    0 2.5rem 5rem -1.5rem hsl(var(--shadow) / var(--shadow-strength));
+}
+
+.window-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.1rem;
+  padding: 0 0.75rem;
+  color: var(--soft);
+}
+
+.window-bar > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.window-screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.25rem;
+}
+
+.phone {
+  position: relative;
+  overflow: hidden;
+  padding: 0.35rem;
+  border: 1px solid var(--frame-line);
+  border-radius: 1.5rem;
+  background: var(--frame);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent),
+    0 0.75rem 1.5rem -0.5rem hsl(var(--shadow) / calc(var(--shadow-strength) * 0.9)),
+    0 2rem 4rem -1rem hsl(var(--shadow) / var(--shadow-strength));
+}
+
+.phone img {
+  width: 100%;
+  border-radius: 1.15rem;
+}
+
+/* Footer --------------------------------------------------------------------------------- */
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: var(--text-small);
+}
+
+/* Page changes ----------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: 140ms var(--ease) both page-out;
+  }
+
+  ::view-transition-new(root) {
+    animation: 320ms var(--ease) both page-in;
+  }
+
+  /* A project's picture travels from the list to the top of its page. */
+  html[data-morph] .shot--lead .window {
+    view-transition-name: shot;
+  }
+
+  ::view-transition-group(shot) {
+    animation-duration: 420ms;
+    animation-timing-function: var(--ease);
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}

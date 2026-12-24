@@ -1,77 +1,36 @@
-import { Config } from "tailwindcss";
-import animate from "tailwindcss-animate";
-import defaultTheme from "tailwindcss/defaultTheme";
-
+/** @type {import("tailwindcss").Config} */
 export default {
-  darkMode: ["class"],
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
+    // Every value comes from the tokens in src/styles/tokens.css.
+    colors: {
+      transparent: "transparent",
+      current: "currentColor",
+      ground: "var(--ground)",
+      raised: "var(--raised)",
+      high: "var(--high)",
+      ink: "var(--ink)",
+      soft: "var(--soft)",
+      line: "var(--line)",
+      gold: "var(--gold)",
+      accent: "var(--accent)",
+    },
+    screens: { sm: "40rem", md: "48rem", nav: "60rem", lg: "64rem", xl: "80rem" },
+    fontFamily: { sans: "var(--font)", mono: "var(--mono)" },
+    fontSize: {
+      label: ["var(--text-label)", "1.5"],
+      small: ["var(--text-small)", "1.5"],
+      body: ["var(--text-body)", "1.58"],
+      lead: ["var(--text-lead)", "1.42"],
+      h4: ["var(--text-h4)", "1.25"],
+      h3: ["var(--text-h3)", "1.12"],
+      h2: ["var(--text-h2)", "1.08"],
+      h1: ["var(--text-h1)", "1.03"],
+    },
     extend: {
-      colors: {
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
-        },
-        secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
-        },
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
-        },
-        destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
-        },
-        card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
-        },
-      },
-      borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
-      },
-      backgroundImage: {
-        "hero-gradient":
-          "linear-gradient(135deg, hsl(222, 47%, 11%), hsl(224, 71%, 15%))",
-      },
-      boxShadow: {
-        soft: "0 20px 40px -25px rgba(15, 23, 42, 0.45)",
-      },
-      fontFamily: {
-        sans: ["Montserrat", ...defaultTheme.fontFamily.sans],
-        display: ["Montserrat", ...defaultTheme.fontFamily.sans],
-      },
-      keyframes: {
-        "accordion-down": {
-          from: { height: "0" },
-          to: { height: "var(--radix-accordion-content-height)" },
-        },
-        "accordion-up": {
-          from: { height: "var(--radix-accordion-content-height)" },
-          to: { height: "0" },
-        },
-      },
-      animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
-      },
+      spacing: { gutter: "var(--gutter)", section: "var(--section)" },
+      maxWidth: { page: "var(--page)", prose: "36rem" },
     },
   },
-  plugins: [animate],
-} satisfies Config;
+  plugins: [],
+};

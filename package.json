@@ -5,14 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
-    "postbuild": "node --loader ts-node/esm scripts/generate-static-assets.ts",
+    "build": "tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir node_modules/.prerender --logLevel warn",
+    "postbuild": "node scripts/prerender.mjs",
     "preview": "vite preview",
-    "lint": "eslint \"src/**/*.{ts,tsx}\"",
+    "lint": "eslint . --ext .ts,.tsx,.mjs,.js",
     "format": "prettier --write .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test",
+    "media": "node scripts/build-media.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^24.9.1",
     "@types/react": "^18.3.11",
     "@types/react-dom": "^18.3.1",
@@ -27,28 +31,14 @@
     "eslint-plugin-react-hooks": "^7.0.1",
     "postcss": "^8.5.6",
     "prettier": "^3.6.2",
+    "sharp": "^0.35.6",
     "tailwindcss": "^3.4.13",
-    "tailwindcss-animate": "^1.0.7",
-    "ts-node": "^10.9.2",
-    "tsx": "^4.20.6",
     "typescript": "~5.9.3",
-    "vite": "^5.4.10"
+    "vite": "^5.4.21"
   },
   "dependencies": {
-    "@emailjs/browser": "^4.4.1",
-    "@radix-ui/react-dialog": "^1.1.15",
-    "@radix-ui/react-dropdown-menu": "^2.1.16",
-    "@radix-ui/react-slot": "^1.2.3",
-    "@radix-ui/react-visually-hidden": "^1.2.3",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "emailjs-com": "^3.2.0",
-    "framer-motion": "^12.23.24",
-    "lucide-react": "^0.548.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-helmet-async": "^2.0.5",
-    "react-router-dom": "^6.30.1",
-    "tailwind-merge": "^3.3.1"
+    "react-router": "^7.18.8"
   }
 }

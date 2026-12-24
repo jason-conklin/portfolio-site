@@ -1,0 +1,836 @@
+/* Interactive pieces (src/demos) */
+
+/* Range inputs: a trace, and a contact that slides along it ---------------------------------- */
+
+.range {
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--control);
+}
+
+.range::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--control);
+}
+
+.range::-webkit-slider-thumb {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: calc(-0.625rem + 1.5px);
+  appearance: none;
+  border: 4px solid var(--accent);
+  border-radius: 50%;
+  background: var(--ground);
+  box-shadow: 0 1px 4px hsl(var(--shadow) / 0.5);
+  transition: border-width var(--fast) var(--ease);
+}
+
+.range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 4px solid var(--accent);
+  border-radius: 50%;
+  background: var(--ground);
+}
+
+/* The ring goes around the handle. Around the whole track it would touch the label. */
+.range:focus-visible {
+  outline: none;
+}
+
+.range:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.range:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.range:active::-webkit-slider-thumb {
+  border-width: 6px;
+}
+
+/* Interactive explanations -------------------------------------------------------------- */
+
+.demo {
+  padding: clamp(1.1rem, 2.6vw, 2.25rem);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-large);
+  background: linear-gradient(var(--high), var(--raised));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent);
+  color: var(--ink);
+}
+
+.choice {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.choice input {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.gate {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: var(--text-small);
+}
+
+.gate-zone {
+  flex-basis: 0;
+  min-width: 4.4rem;
+  padding: 0.7rem 0.75rem 0.8rem;
+  border-top: 3px solid var(--line-strong);
+  color: var(--soft);
+  line-height: 1.35;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.gate-zone[data-active] {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 16%, var(--raised));
+  color: var(--ink);
+}
+
+.idea {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.idea--repeat {
+  background: linear-gradient(
+    45deg,
+    transparent 46%,
+    var(--control) 46% 54%,
+    transparent 54%
+  );
+  box-shadow: inset 0 0 0 1.5px var(--control);
+}
+
+.chart text {
+  fill: var(--soft);
+  font-size: 14px;
+}
+
+.chart-grid {
+  stroke: var(--line);
+}
+
+.chart-cursor {
+  stroke: var(--soft);
+  stroke-dasharray: 3 4;
+}
+
+.chart-series path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--soft) 55%, var(--raised));
+  stroke-width: 2;
+  transition: d var(--base) var(--ease);
+}
+
+.chart-series[data-focus] path {
+  stroke: var(--accent);
+  stroke-width: 3.5;
+}
+
+.chart-series[data-focus] text {
+  fill: var(--ink);
+  font-weight: 620;
+}
+
+.chart-dot {
+  fill: var(--accent);
+  stroke: var(--raised);
+  stroke-width: 2.5;
+}
+
+@media (max-width: 40rem) {
+  .chart text {
+    font-size: 22px;
+  }
+
+  /* No room for five labels. The radio buttons above name the rest. */
+  .chart-series:not([data-focus]) text {
+    display: none;
+  }
+}
+
+.data-table {
+  border-collapse: collapse;
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table :is(th, td) {
+  padding: 0.4rem 1.5rem 0.4rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+  font-weight: 400;
+}
+
+.data-table thead th {
+  font-weight: 560;
+}
+
+/* Low to high. On the dark board a higher value is lighter; on the white one, it has more ink.
+   The lowest still stands out from the board, as zero is a common number of tornadoes. */
+:root {
+  --ramp-0: #b2dccb;
+  --ramp-1: #a3d4c0;
+  --ramp-2: #92cbb3;
+  --ramp-3: #7fc0a4;
+  --ramp-4: #6bb494;
+  --ramp-5: #57a783;
+  --ramp-6: #449871;
+  --ramp-7: #318660;
+  --ramp-8: #21714e;
+  --ramp-9: #14593e;
+  --ramp-10: #0a412f;
+  --ramp-11: #032f22;
+}
+
+:root[data-theme="dark"] {
+  --ramp-0: #22504d;
+  --ramp-1: #275c57;
+  --ramp-2: #2c6860;
+  --ramp-3: #32756a;
+  --ramp-4: #3a8274;
+  --ramp-5: #448f7e;
+  --ramp-6: #519c88;
+  --ramp-7: #64aa94;
+  --ramp-8: #7bb9a1;
+  --ramp-9: #97cab1;
+  --ramp-10: #b7dcc6;
+  --ramp-11: #daf0e0;
+}
+
+.states {
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* The tooltip is positioned against this, so its box has to be the map's. */
+.states-frame {
+  position: relative;
+  align-self: center;
+  width: 100%;
+}
+
+.states-map {
+  --no-data: color-mix(in oklab, var(--ground) 88%, var(--soft));
+
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Above the map's grid, which runs on past the map. */
+.states-controls {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 1.5rem 2.5rem;
+}
+
+@media (min-width: 48rem) {
+  .states-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .states {
+    gap: 1.75rem;
+  }
+
+  .states-controls {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    column-gap: 1.75rem;
+  }
+
+  .states-frame {
+    justify-self: center;
+    max-width: 50rem;
+  }
+
+  .states-map {
+    overflow: visible;
+  }
+}
+
+.graticule {
+  fill: none;
+  stroke: var(--trace-edge);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+:root[data-theme="light"] .graticule {
+  stroke: var(--line);
+}
+
+.state,
+.state-reach {
+  cursor: pointer;
+}
+
+.state {
+  stroke: var(--ground);
+  stroke-width: 1;
+  outline: none;
+  transition:
+    fill var(--base) var(--ease),
+    opacity var(--base) var(--ease);
+}
+
+.state-reach {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: stroke;
+}
+
+/* Only a wait long enough to notice dims the map. */
+.states-map[data-loading] .state {
+  opacity: 0.45;
+  transition-delay: 0s, 180ms;
+}
+
+/* Two strokes, so the outline shows on dark states and pale ones. As wide on a phone. */
+.state-outline {
+  fill: none;
+  stroke: var(--ground);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.state-outline path {
+  vector-effect: non-scaling-stroke;
+}
+
+.state-outline path + path {
+  stroke: var(--gold);
+  stroke-width: 1.5px;
+}
+
+.state-outline[data-active] {
+  stroke-width: 6px;
+}
+
+.state-outline[data-active] path + path {
+  stroke-width: 2.5px;
+}
+
+.no-data rect {
+  fill: color-mix(in oklab, var(--ground) 90%, var(--soft));
+}
+
+.no-data path {
+  stroke: var(--control);
+  stroke-width: 2.5;
+}
+
+.states-hint {
+  margin-top: 0.75rem;
+  color: var(--soft);
+  font-size: var(--text-small);
+  text-align: center;
+}
+
+.hint-tap {
+  display: none;
+}
+
+@media (hover: none) {
+  .hint-hover {
+    display: none;
+  }
+
+  .hint-tap {
+    display: inline;
+  }
+}
+
+@media (min-width: 80rem) {
+  .states-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+  }
+
+  /* The empty corner under Florida, once the map is large enough to have one. */
+  .states-hint {
+    position: absolute;
+    right: 0;
+    bottom: -0.25rem;
+    margin: 0;
+    font-size: 0.875rem;
+    pointer-events: none;
+  }
+}
+
+.state-tip {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  min-width: 11.5rem;
+  max-width: 16rem;
+  padding: 0.65rem 0.85rem 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--high);
+  box-shadow: 0 0.6rem 1.4rem -0.4rem hsl(var(--shadow) / var(--shadow-strength));
+  line-height: 1.35;
+  pointer-events: none;
+  animation: tip-in var(--fast) var(--ease);
+}
+
+/* Where there is no pointer to get in the way of, a tap on it closes it. */
+@media (hover: none) {
+  .state-tip {
+    pointer-events: auto;
+  }
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.state-tip-name {
+  font-weight: 600;
+}
+
+.state-tip-metric {
+  color: var(--soft);
+  font-size: 0.8125rem;
+}
+
+.state-tip-value {
+  margin-top: 0.2rem;
+  color: var(--accent);
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+}
+
+.state-tip-value[data-missing] {
+  color: var(--soft);
+  font-size: var(--text-small);
+  letter-spacing: 0;
+}
+
+.state-tip-rank {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.4rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The metric picker ------------------------------------------------------------------------ */
+
+.metric-heading {
+  color: var(--soft);
+  font: 400 0.6875rem / 1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.metric-button {
+  display: grid;
+  container-type: inline-size;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.15rem 0.75rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.55rem 0.85rem 0.6rem;
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  background: var(--high);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--fast) var(--ease),
+    background-color var(--fast) var(--ease);
+}
+
+.metric-button .metric-heading {
+  grid-column: 1;
+}
+
+.metric-button:hover,
+.metric-button[aria-expanded="true"] {
+  border-color: var(--accent);
+}
+
+.metric-button:active {
+  background: color-mix(in oklab, var(--accent) 8%, var(--high));
+}
+
+.metric-button .icon-chevron {
+  grid-area: 1 / 2 / span 2;
+  color: var(--soft);
+  transition: rotate var(--fast) var(--ease);
+}
+
+.metric-button[aria-expanded="true"] .icon-chevron {
+  rotate: 180deg;
+}
+
+.metric-current {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.metric-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  background: var(--raised);
+  color: var(--accent);
+}
+
+.metric-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.metric-name {
+  min-width: 0;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.metric-unit {
+  flex: none;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.25rem;
+  color: var(--soft);
+  font: 400 0.6875rem / 1.4 var(--mono);
+  text-transform: uppercase;
+}
+
+.metric-list {
+  position: fixed;
+  inset: auto;
+  z-index: 60;
+  margin: 0;
+  padding: 0.35rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--high);
+  box-shadow: 0 1rem 2.25rem -0.5rem hsl(var(--shadow) / var(--shadow-strength));
+  color: var(--ink);
+  outline: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--control) transparent;
+  animation: list-in var(--fast) var(--ease);
+}
+
+@keyframes list-in {
+  from {
+    opacity: 0;
+    translate: 0 0.25rem;
+  }
+}
+
+.metric-group + .metric-group {
+  margin-top: 0.35rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--line);
+}
+
+.metric-group .metric-heading {
+  padding: 0.35rem 0.6rem 0.25rem;
+}
+
+.metric-option {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 2.875rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+.metric-option .metric-name {
+  flex: 1;
+  font-size: 1rem;
+}
+
+.metric-option[aria-selected="true"] {
+  background: color-mix(in oklab, var(--accent) 13%, var(--high));
+}
+
+.metric-option[data-active] {
+  background: color-mix(in oklab, var(--accent) 9%, var(--high));
+}
+
+.metric-option[aria-selected="true"][data-active] {
+  background: color-mix(in oklab, var(--accent) 17%, var(--high));
+}
+
+.metric-option[data-active]:active {
+  background: color-mix(in oklab, var(--accent) 26%, var(--high));
+}
+
+/* The list has the focus, so the option that keys would choose carries the ring. */
+.metric-list:focus-visible .metric-option[data-active] {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.metric-option .icon-check {
+  color: var(--accent);
+}
+
+.metric-meta {
+  display: block;
+  color: var(--soft);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+/* In a narrow column the name matters more than its unit, which the list and legend repeat. */
+@container (max-width: 21rem) {
+  .metric-unit {
+    display: none;
+  }
+
+  .metric-name {
+    font-size: 0.9375rem;
+  }
+}
+
+/* The tint takes contrast away from the small print, so that gets lighter or darker. */
+.metric-option:is([data-active], [aria-selected="true"]) .metric-meta {
+  color: color-mix(in oklab, var(--ink) 50%, var(--soft));
+}
+
+@media (pointer: coarse) {
+  .metric-option {
+    min-height: 3.25rem;
+  }
+}
+
+.states-source {
+  margin-top: 0.75rem;
+  color: var(--soft);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+.ramp {
+  height: 0.75rem;
+}
+
+.ramp-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.3rem;
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.ramp-ticks {
+  position: relative;
+  height: 1.5em;
+}
+
+.ramp-ticks span {
+  position: absolute;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.ramp-ticks span:first-child {
+  transform: none;
+}
+
+.ramp-ticks span[data-end] {
+  transform: translateX(-100%);
+}
+
+.ramp-note {
+  margin-top: 0.4rem;
+  color: var(--soft);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+.ramp-missing {
+  display: inline-block;
+  width: 1.1em;
+  height: 0.75em;
+  margin-right: 0.5em;
+  border: 1px solid var(--control);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--control) 0 1.5px,
+    transparent 1.5px 4.5px
+  );
+}
+
+.disclosure {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+  font-weight: 500;
+  list-style: none;
+}
+
+.disclosure::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure::before {
+  content: "";
+  width: 0.6em;
+  height: 0.7em;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transition: rotate var(--fast) var(--ease);
+}
+
+[open] > .disclosure::before {
+  rotate: 90deg;
+}
+
+/* The room each interactive part takes up once it has loaded. */
+.reserve-gate {
+  min-height: 31.7rem;
+}
+
+.reserve-top-up {
+  min-height: 47.6rem;
+}
+
+.reserve-chart {
+  min-height: 52rem;
+}
+
+.reserve-controls {
+  min-height: 17.6rem;
+}
+
+@media (min-width: 26.875rem) {
+  .reserve-top-up {
+    min-height: 45rem;
+  }
+}
+
+@media (min-width: 33.75rem) {
+  .reserve-gate {
+    min-height: 27.4rem;
+  }
+}
+
+@media (min-width: 40rem) {
+  .reserve-chart {
+    min-height: 53.7rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .reserve-top-up {
+    min-height: 29.6rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .reserve-gate {
+    min-height: 28.8rem;
+  }
+
+  .reserve-top-up {
+    min-height: 32rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  .reserve-chart {
+    min-height: 58.6rem;
+  }
+}
+
+@media (min-width: 90rem) {
+  .reserve-gate {
+    min-height: 30rem;
+  }
+
+  .reserve-chart {
+    min-height: 63.5rem;
+  }
+}
+
+@media (max-width: 23.99rem) {
+  .reserve-controls {
+    min-height: 19.7rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .reserve-controls {
+    min-height: 9.2rem;
+  }
+}
+
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+  .reserve-controls {
+    min-height: 11.2rem;
+  }
+}
+
+@media (min-width: 90rem) {
+  .reserve-controls {
+    min-height: 7.7rem;
+  }
+}

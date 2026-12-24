@@ -1,24 +1,36 @@
-# Render Deployment Guide
+# Deploying on Render
 
-Deploy this portfolio as a Render Static Site.
-
-## Static site settings
+The site is a Render **Static Site**.
 
 - **Build command**: `npm ci && npm run build`
 - **Publish directory**: `dist`
 
-Render automatically runs the `postbuild` script which emits `sitemap.xml` and `robots.txt` into `dist/`.
+`npm run build` type-checks, builds, prerenders each page to `dist/<route>/index.html`, and writes `sitemap.xml` and `robots.txt`. The production address used in canonical links and the sitemap is `site.url` in `src/content/site.ts`.
 
-## First deploy
+## Rewrite rule
 
-1. Push the repository to GitHub.
-2. Create a new **Static Site** on Render and connect the repo.
-3. Enter the build command and publish directory above.
-4. Deploy. After the site is live, update `site.baseUrl` in `src/data/profile.ts` with the Render URL and redeploy so canonical links and the sitemap reference the correct domain.
+Keep the existing rule under **Redirects/Rewrites**:
 
-## Custom domain
+| Source | Destination   | Action  |
+| ------ | ------------- | ------- |
+| `/*`   | `/index.html` | Rewrite |
 
-1. In Render, go to **Settings → Custom Domains** and add `jasonconklin.dev`.
-2. Follow Render’s DNS instructions (CNAME or A record) with your registrar.
-3. Wait for DNS propagation; Render will provision SSL automatically.
-4. (Optional) Set the onrender.com domain to 301 redirect once the custom domain is active.
+Render serves a file that exists before it applies rules. That should cover `/work/applictus` as well as `/work/applictus/`, but its documentation doesn't say so, which is why the check below matters. The rule covers old addresses (`/projects`, `/about`, `/contact`, `/skills`) and unknown ones, which the app then redirects or answers with its 404 page.
+
+After a deploy, check that `https://jasonconklin.dev/work/applictus` arrives with its own title:
+
+```bash
+curl -s https://jasonconklin.dev/work/applictus | grep "<title>"
+```
+
+If that prints the home page's title, visitors still get the right page, but link previews and crawlers that don't run JavaScript won't. In that case add one rewrite per page above `/*`, for example `/work/applictus` to `/work/applictus/index.html`.
+
+Because of the `/*` rule, unknown addresses show the 404 page but are sent with status 200 and marked `noindex`. For a real 404 status, replace the rule with rewrites for the old addresses only.
+
+## Caching (recommended)
+
+File names under `assets/` change whenever their content does, so browsers can keep them for good. Render's default makes browsers ask again on every visit. Under **Headers**, add:
+
+| Path        | Name            | Value                                 |
+| ----------- | --------------- | ------------------------------------- |
+| `/assets/*` | `Cache-Control` | `public, max-age=31536000, immutable` |

@@ -1,0 +1,262 @@
+/* Project pages ---------------------------------------------------------------------- */
+
+.case-header {
+  padding-block: clamp(1.25rem, 3vw, 2rem) clamp(2rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.case-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--soft);
+  font-size: var(--text-small);
+  transition: color var(--fast) var(--ease);
+}
+
+.case-back:hover {
+  color: var(--ink);
+}
+
+.case-intro {
+  display: grid;
+  gap: 1.25rem 4rem;
+  margin-top: clamp(1rem, 3vw, 2.25rem);
+  margin-bottom: clamp(2.75rem, 6vw, 5.5rem);
+}
+
+@media (min-width: 64rem) {
+  .case-intro {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+    align-items: end;
+  }
+}
+
+/* Text beside the screen, for the projects whose captures are smaller. */
+@media (min-width: 64rem) {
+  .case-header--compact .case-top {
+    display: grid;
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+    gap: clamp(3rem, 5vw, 5rem);
+    align-items: center;
+    margin-top: 1.5rem;
+  }
+
+  .case-header--compact .case-intro {
+    grid-template-columns: 1fr;
+    margin-block: 0;
+  }
+
+  .case-header--compact .shot--lead img {
+    max-height: none;
+  }
+}
+
+/* The body keeps a trace of the project's color. */
+.case-body {
+  --ground: color-mix(in oklab, var(--mask) 3%, #eff2f2);
+  --line: color-mix(in oklab, var(--mask) 18%, #d2d9da);
+}
+
+:root[data-theme="dark"] .case-body {
+  --ground: color-mix(in oklab, var(--mask) 5%, #0c0f11);
+  --line: color-mix(in oklab, var(--mask) 26%, #20262a);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 1.5rem;
+  margin-top: 2rem;
+  font-size: var(--text-small);
+}
+
+.facts dt {
+  color: var(--soft);
+}
+
+.facts > div:nth-child(n + 3) {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 64rem) {
+  .facts {
+    grid-template-columns: 1fr 1fr 1.6fr 3fr;
+    column-gap: 2.5rem;
+  }
+
+  .facts > div:nth-child(n + 3) {
+    grid-column: auto;
+  }
+}
+
+.case-row {
+  display: grid;
+  gap: 1rem 4rem;
+  padding-block: clamp(1.75rem, 3vw, 2.5rem);
+  border-top: 1px solid var(--line);
+}
+
+.case-row > * {
+  min-width: 0;
+}
+
+.case-row:first-child {
+  border-top: 0;
+}
+
+@media (min-width: 64rem) {
+  .case-row {
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+  }
+}
+
+.shot {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-large);
+  text-align: left;
+  cursor: zoom-in;
+}
+
+.shot .window,
+.shot .phone {
+  transition: border-color var(--fast) var(--ease);
+}
+
+.shot:hover :is(.window, .phone) {
+  border-color: var(--accent);
+}
+
+.shot img {
+  width: 100%;
+}
+
+.shot--lead img {
+  max-height: max(24rem, 74svh);
+  object-fit: cover;
+  object-position: var(--focus, top);
+}
+
+/* On a phone a whole desktop screen is unreadable, so show part of it. The viewer has the rest. */
+@media (max-width: 47.99rem) {
+  .shot:not(.shot--whole) img {
+    aspect-ratio: 1;
+    max-height: none;
+    object-fit: cover;
+    object-position: var(--focus, left top);
+  }
+}
+
+.case-gallery {
+  padding-top: clamp(2rem, 4vw, 3rem);
+  border-top: 1px solid var(--line);
+}
+
+.gallery,
+.figures {
+  display: grid;
+  gap: 2.25rem;
+  align-items: start;
+}
+
+.figures {
+  margin-top: 2.25rem;
+}
+
+@media (min-width: 64rem) {
+  .gallery--phone {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    gap: 3rem;
+  }
+
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+  }
+
+  .figures > :only-child,
+  .figures > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .figures > :not(:last-child:nth-child(odd)) img {
+    aspect-ratio: var(--ratio);
+    object-fit: cover;
+    object-position: var(--focus, left top);
+  }
+}
+
+.neighbor {
+  display: block;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-large);
+  background-color: var(--ground);
+  color: var(--ink);
+  transition: border-color var(--fast) var(--ease);
+}
+
+.neighbor:hover {
+  border-color: var(--accent);
+}
+
+/* Image viewer --------------------------------------------------------------------------- */
+
+.lightbox-image {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  place-items: center;
+}
+
+.lightbox-image picture {
+  display: contents;
+}
+
+.lightbox-image img {
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  max-height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+/* Wide images on a tall screen are shown larger and pan sideways. */
+@media (max-width: 47.99rem) and (orientation: portrait) {
+  .lightbox-image--pans {
+    justify-items: start;
+    overflow-x: auto;
+  }
+
+  .lightbox-image--pans img {
+    width: 230vw;
+    max-width: none;
+  }
+}
+
+/* Résumé ------------------------------------------------------------------------------------ */
+
+.sheet {
+  max-width: 62rem;
+  margin-inline: auto;
+  padding: clamp(1.25rem, 4.5vw, 3.5rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: var(--raised);
+}
+
+.sheet-block {
+  display: grid;
+  gap: 1rem 3rem;
+  padding-block: 1.75rem;
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 64rem) {
+  .sheet-block {
+    grid-template-columns: 9rem minmax(0, 1fr);
+  }
+}

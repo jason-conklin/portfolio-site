@@ -1,0 +1,193 @@
+/*
+ * The board (src/board). Three layers: traces in relief, the same traces catching the light
+ * under a lamp, and the signals. Everything is static except the lamp and the signals.
+ */
+.on-board {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--ground);
+}
+
+.board {
+  --lamp-size: min(62rem, 130vw);
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+
+/* Drill marks where the layout grid would cross. Present before any script runs. */
+.board::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, var(--drill) 0.75px, transparent 1.25px) center
+    top / 2rem 2rem;
+}
+
+.board svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+}
+
+.board-traces,
+.board-sheen {
+  opacity: 0;
+  transition: opacity 700ms var(--ease);
+}
+
+.board[data-ready] :is(.board-traces, .board-sheen) {
+  opacity: 1;
+}
+
+.trace-shade {
+  stroke: var(--trace-shade);
+  stroke-width: 2.2;
+  transform: translate(0.9px, 1.1px);
+}
+
+.trace-body {
+  stroke: var(--trace);
+  stroke-width: 2.2;
+}
+
+.trace-edge {
+  stroke: var(--trace-edge);
+  stroke-width: 0.8;
+  transform: translate(-0.6px, -0.7px);
+}
+
+.tone-gold .trace-body {
+  stroke: color-mix(in oklab, var(--gold) 78%, var(--ground));
+}
+
+.tone-gold .trace-edge {
+  stroke: color-mix(in oklab, var(--gold), #fff 30%);
+}
+
+.tone-accent .trace-body {
+  stroke: color-mix(in oklab, var(--accent) 48%, var(--ground));
+}
+
+.tone-accent .trace-edge {
+  stroke: color-mix(in oklab, var(--accent) 75%, var(--ground));
+}
+
+.pad {
+  fill: var(--ground);
+  stroke: var(--gold);
+  stroke-width: 1.75;
+}
+
+/*
+ * The lamp is a round window that moves over a second copy of the traces. The copy moves the
+ * other way, so it stays put while the light travels, and only transforms ever change.
+ */
+/* Fades out before the edges, so that neighboring sections meet without a seam. */
+.board-light {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+}
+
+.board-lamp {
+  --x: calc(var(--light-x) * 100cqw - var(--lamp-size) / 2);
+  --y: calc(var(--light-y) * 100cqh - var(--lamp-size) / 2);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--lamp-size);
+  height: var(--lamp-size);
+  overflow: hidden;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--lamp) var(--glow), transparent),
+    color-mix(in srgb, var(--lamp) calc(var(--glow) * 0.35), transparent) 50%,
+    transparent
+  );
+  -webkit-mask-image: radial-gradient(closest-side, #000 15%, transparent);
+  mask-image: radial-gradient(closest-side, #000 15%, transparent);
+  transform: translate(var(--x), var(--y));
+}
+
+.board .board-sheen {
+  right: auto;
+  bottom: auto;
+  width: 100cqw;
+  height: 100cqh;
+  transform: translate(calc(var(--x) * -1), calc(var(--y) * -1));
+}
+
+.board-sheen path {
+  stroke: var(--sheen);
+  stroke-width: 1;
+}
+
+.board-sheen .sheen-gold {
+  stroke: var(--sheen-gold);
+  stroke-width: 1.2;
+}
+
+.board-sheen .sheen-accent {
+  stroke: var(--accent);
+}
+
+.board-signals {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The opening: the monogram is routed once, and nothing waits for it. */
+@media (prefers-reduced-motion: no-preference) {
+  .board[data-draw][data-ready] .tone-gold {
+    animation: route-in 1100ms var(--ease) both;
+  }
+}
+
+@keyframes route-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* A project's own board: its solder mask is mixed from one hue. */
+.finish {
+  --ground: color-mix(in oklab, var(--mask) 13%, #f1f4f4);
+  --raised: color-mix(in oklab, var(--mask) 5%, #fcfdfd);
+  --high: #fff;
+  --line: color-mix(in oklab, var(--mask) 24%, #dfe4e5);
+  --line-strong: color-mix(in oklab, var(--mask) 45%, #b9c2c4);
+  --control: color-mix(in oklab, var(--mask) 30%, #66737a);
+  --trace: color-mix(in oklab, var(--mask) 34%, #d3dadb);
+  --trace-edge: color-mix(in oklab, var(--mask) 8%, #fbfcfc);
+  --trace-shade: color-mix(in oklab, var(--mask) 20%, #dfe4e5);
+  --drill: color-mix(in oklab, var(--mask) 24%, #dbe1e2);
+  --soft: color-mix(in oklab, var(--mask) 22%, #444e53);
+  --accent: var(--accent-light);
+}
+
+:root[data-theme="dark"] .finish {
+  --ground: color-mix(in oklab, var(--mask) 19%, #0a0d0f);
+  --raised: color-mix(in oklab, var(--mask) 21%, #11161a);
+  --high: color-mix(in oklab, var(--mask) 22%, #192025);
+  --line: color-mix(in oklab, var(--mask) 32%, #1d2429);
+  --line-strong: color-mix(in oklab, var(--mask) 45%, #3a444a);
+  --control: color-mix(in oklab, var(--mask) 25%, #89949a);
+  --trace: color-mix(in oklab, var(--mask) 34%, #131a1e);
+  --trace-edge: color-mix(in oklab, var(--mask) 52%, #242d32);
+  --trace-shade: color-mix(in oklab, var(--mask) 8%, #040506);
+  --drill: color-mix(in oklab, var(--mask) 36%, #192025);
+  --soft: color-mix(in oklab, var(--mask) 12%, #b0b7bb);
+  --accent: var(--accent-dark);
+}

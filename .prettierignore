@@ -1,2 +1,7 @@
 dist
 node_modules
+package-lock.json
+src/content/media.json
+src/content/statestats
+media
+design-review
