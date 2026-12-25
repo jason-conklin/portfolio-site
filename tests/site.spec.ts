@@ -2,6 +2,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 import { projects } from "../src/content/projects";
+import { pageUrl } from "../src/app/meta";
 import { site } from "../src/content/site";
 
 const paths = ["/", ...projects.map((p) => `/work/${p.slug}`), "/resume"];
@@ -102,6 +103,7 @@ test.describe("addresses", () => {
       "noindex",
     );
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 
   test("every page is served as HTML with its own metadata", async ({ request }) => {
@@ -109,12 +111,16 @@ test.describe("addresses", () => {
     for (const path of paths) {
       const html = await (await request.get(path === "/" ? path : `${path}/`)).text();
       titles.add(/<title>(.*?)<\/title>/.exec(html)?.[1] ?? "");
-      expect(html).toContain(`rel="canonical" href="${site.url}${path}"`);
+      // The host finds a page's own HTML only with the slash at the end.
+      const url = path === "/" ? `${site.url}/` : `${site.url}${path}/`;
+      expect(html).toContain(`rel="canonical" href="${url}"`);
+      expect(html).toContain(`property="og:url" content="${url}"`);
+      expect((await request.get(new URL(url).pathname)).ok()).toBe(true);
       expect(html).toMatch(/<h1[^>]*>/);
     }
     expect(titles.size).toBe(paths.length);
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    for (const path of paths) expect(sitemap).toContain(`<loc>${site.url}${path}</loc>`);
+    for (const path of paths) expect(sitemap).toContain(`<loc>${pageUrl(path)}</loc>`);
     expect((await request.get("/og-image.png")).headers()["content-type"]).toBe(
       "image/png",
     );
@@ -164,6 +170,102 @@ test("quick changes of mind end on the last choice", async ({ page }) => {
   await expect(page.locator(".stage [role=tabpanel]:not([inert])")).toHaveCount(1);
 });
 
+/** Loaded, from the right screenshot, and filling its frame without being stretched. */
+const showsScreen = (page: Page) => async (selector: string, file: string) => {
+  const image = page.locator(selector);
+  await image.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      image.evaluate((el: HTMLImageElement) => [
+        el.complete && el.naturalWidth > 0,
+        el.currentSrc
+          .split("/")
+          .pop()!
+          .replace(/-\d+-.*/, ""),
+        getComputedStyle(el).filter,
+        getComputedStyle(el).objectFit === "cover" ||
+          Math.abs(
+            el.clientWidth / el.clientHeight - el.naturalWidth / el.naturalHeight,
+          ) < 0.02,
+      ]),
+    )
+    .toEqual([true, file, "none", true]);
+};
+
+test("GiftPerch shows its current screens in all three places @all", async ({ page }) => {
+  const isPhone = page.viewportSize()!.width < 640;
+  const shows = showsScreen(page);
+  await page.goto("/");
+  await page.getByRole("tab", { name: "GiftPerch" }).click();
+  await expect(page.locator('[data-depth="0"] #stage-giftperch')).toHaveCount(1);
+  await shows("#stage-giftperch img", "giftperch-dashboard");
+  if (!isPhone) {
+    await shows('.stage-phone [data-place="2"] img', "giftperch-ideas-screen");
+  }
+  await shows(".gift-screen", "giftperch-dashboard");
+  await shows(".gift-phone img", "giftperch-ideas");
+
+  await page.goto("/work/giftperch");
+  await shows(".shot--lead img", "giftperch-dashboard");
+  await shows(".gallery .phone img", "giftperch-ideas");
+  await page.locator(".gallery .shot:has(.phone)").click();
+  await shows(".lightbox img", "giftperch-ideas");
+});
+
+test("StateStats shows its current screens in the hero and the case study @all", async ({
+  page,
+}) => {
+  const isPhone = page.viewportSize()!.width < 640;
+  const shows = showsScreen(page);
+  /** Whether a part of the screenshot, in its own pixels, is inside what the frame shows. */
+  const inFrame = (selector: string, left: number, right: number, bottom: number) =>
+    page.locator(selector).evaluate(
+      (el: HTMLImageElement, part) => {
+        const [width, height] = ["width", "height"].map(
+          (side) => +el.getAttribute(side)!,
+        );
+        const scale = Math.max(el.clientWidth / width, el.clientHeight / height);
+        const focus = parseFloat(getComputedStyle(el).objectPosition) / 100;
+        const start = ((width * scale - el.clientWidth) * focus) / scale;
+        return (
+          part.left >= start - 1 &&
+          part.right <= start + el.clientWidth / scale + 1 &&
+          part.bottom <= el.clientHeight / scale + 1
+        );
+      },
+      { left, right, bottom },
+    );
+  await page.goto("/");
+  await shows("#stage-statestats img", "statestats-map");
+  if (!isPhone) await shows('.stage-phone [data-place="0"] img', "statestats-phone");
+  // From the legend to the tooltip, whatever the frame leaves out.
+  expect(await inFrame("#stage-statestats img", 185, 1774, 1294)).toBe(true);
+  // Further down, the map itself and not a picture of it.
+  await expect(page.locator(".bay--statestats img[src*='statestats']")).toHaveCount(0);
+
+  await page.goto("/work/statestats");
+  await shows(".shot--lead img", "statestats-map");
+  expect(await inFrame(".shot--lead img", 185, 1774, 1294)).toBe(true);
+  if (!isPhone) {
+    // The whole map, on a low laptop screen too.
+    await page.setViewportSize({ width: 1280, height: 640 });
+    expect(await inFrame(".shot--lead img", 0, 2880, 1700)).toBe(true);
+  }
+  await shows(".gallery .window img", "statestats-compare");
+  // The chart, from the labels on its axis to the names of the states. A phone leaves out the
+  // controls beside it, and nothing else.
+  expect(await inFrame(".gallery .window img", isPhone ? 915 : 0, 2797, 1757)).toBe(true);
+  await expect(page.locator(".gallery .window img")).toHaveAttribute(
+    "alt",
+    /unemployment/,
+  );
+  await shows(".gallery .phone img", "statestats-phone");
+  await page.locator(".gallery .shot:has(.phone)").click();
+  await shows(".lightbox img", "statestats-phone");
+  await page.getByRole("button", { name: "Previous image" }).click();
+  await shows(".lightbox img", "statestats-compare");
+});
+
 test("the header links scroll to their sections", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main" });
@@ -202,12 +304,18 @@ test("the theme choice is remembered", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
-test("the email address can be copied", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("the email address can be copied", async ({ page }) => {
+  // A stand-in, so that no test reads or replaces what is on the real clipboard.
+  await page.addInitScript(() => {
+    const clipboard = {
+      writeText: async (text: string) => void (document.documentElement.title = text),
+    };
+    Object.defineProperty(navigator, "clipboard", { value: clipboard });
+  });
   await page.goto("/#contact");
   await page.getByRole("button", { name: "Copy address" }).click();
   await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(site.email);
+  await expect(page.locator("html")).toHaveAttribute("title", site.email);
 });
 
 test("images open in a viewer with keyboard control", async ({ page }) => {

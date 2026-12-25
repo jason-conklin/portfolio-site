@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 const DIST = path.resolve("dist");
 const SERVER = path.resolve("node_modules/.prerender");
 
-const { render, indexedPaths, site } = await import(
+const { render, indexedPaths, pageUrl, site } = await import(
   pathToFileURL(path.join(SERVER, "entry-server.js")).href
 );
 const template = await readFile(path.join(DIST, "index.html"), "utf8");
@@ -33,7 +33,7 @@ for (const route of indexedPaths) {
 await writePage("/404", "404.html");
 
 const urls = indexedPaths
-  .map((route) => `  <url><loc>${site.url}${route}</loc></url>`)
+  .map((route) => `  <url><loc>${pageUrl(route)}</loc></url>`)
   .join("\n");
 await writeFile(
   path.join(DIST, "sitemap.xml"),

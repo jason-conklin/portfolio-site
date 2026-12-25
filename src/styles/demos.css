@@ -744,93 +744,17 @@
   rotate: 90deg;
 }
 
-/* The room each interactive part takes up once it has loaded. */
-.reserve-gate {
-  min-height: 31.7rem;
+/* Over the frame that keeps a deferred piece's place, so that it doesn't add to it. */
+.demo-place {
+  position: relative;
 }
 
-.reserve-top-up {
-  min-height: 47.6rem;
+.demo-place .demo-message {
+  position: absolute;
+  top: 0;
+  padding: clamp(1.1rem, 2.6vw, 2.25rem);
 }
 
-.reserve-chart {
-  min-height: 52rem;
-}
-
-.reserve-controls {
-  min-height: 17.6rem;
-}
-
-@media (min-width: 26.875rem) {
-  .reserve-top-up {
-    min-height: 45rem;
-  }
-}
-
-@media (min-width: 33.75rem) {
-  .reserve-gate {
-    min-height: 27.4rem;
-  }
-}
-
-@media (min-width: 40rem) {
-  .reserve-chart {
-    min-height: 53.7rem;
-  }
-}
-
-@media (min-width: 48rem) {
-  .reserve-top-up {
-    min-height: 29.6rem;
-  }
-}
-
-@media (min-width: 64rem) {
-  .reserve-gate {
-    min-height: 28.8rem;
-  }
-
-  .reserve-top-up {
-    min-height: 32rem;
-  }
-}
-
-@media (min-width: 80rem) {
-  .reserve-chart {
-    min-height: 58.6rem;
-  }
-}
-
-@media (min-width: 90rem) {
-  .reserve-gate {
-    min-height: 30rem;
-  }
-
-  .reserve-chart {
-    min-height: 63.5rem;
-  }
-}
-
-@media (max-width: 23.99rem) {
-  .reserve-controls {
-    min-height: 19.7rem;
-  }
-}
-
-@media (min-width: 48rem) {
-  .reserve-controls {
-    min-height: 9.2rem;
-  }
-}
-
-@media (min-width: 64rem) and (max-width: 79.99rem) {
-  .reserve-controls {
-    min-height: 11.2rem;
-  }
-}
-
-@media (min-width: 90rem) {
-  .reserve-controls {
-    min-height: 7.7rem;
-  }
+.states.demo-pending > :is(.states-controls, .demo-message, noscript) {
+  grid-area: 2 / 1;
 }

@@ -336,7 +336,10 @@ test("arrow keys reach all fifty states", async ({ page }) => {
   expect(reached).toBe(50);
 });
 
-test("the picker works from the keyboard and gives the focus back", async ({ page }) => {
+test("the picker works from the keyboard and gives the focus back", async ({
+  page,
+  browserName,
+}) => {
   await open(page);
   const list = page.getByRole("listbox");
   await picker(page).focus();
@@ -364,7 +367,9 @@ test("the picker works from the keyboard and gives the focus back", async ({ pag
   await picker(page).click();
   await page.keyboard.press("Tab");
   await expect(list).toHaveCount(0);
-  await expect(slider(page)).not.toBeFocused(); // The source's link comes first.
+  // The source's link comes first, except in Safari, whose Tab key passes over links.
+  if (browserName === "webkit") await expect(slider(page)).toBeFocused();
+  else await expect(slider(page)).not.toBeFocused();
 });
 
 test("the open list is never cut off", async ({ page }) => {

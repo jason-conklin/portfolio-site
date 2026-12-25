@@ -9,13 +9,14 @@ npm ci
 npm run dev        # http://localhost:5173
 ```
 
-| Command                             | What it does                                                                  |
-| ----------------------------------- | ----------------------------------------------------------------------------- |
-| `npm run build`                     | Type-checks, builds, then prerenders every page into `dist/`                  |
-| `npm run preview`                   | Serves `dist/` at http://localhost:4173                                       |
-| `npm test`                          | Builds, then runs the browser tests in your installed Chrome                  |
-| `npm run lint`, `npm run typecheck` | Static checks                                                                 |
-| `npm run media`                     | Creates web-sized images from `media/source` (only needed when images change) |
+| Command                             | What it does                                                                                                        |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `npm run build`                     | Type-checks, builds, then prerenders every page into `dist/`                                                        |
+| `npm run preview`                   | Serves `dist/` at http://localhost:4173                                                                             |
+| `npm test`                          | Builds, then runs the browser tests in your installed Chrome                                                        |
+| `npm run test:browsers`             | The same tests in Firefox and WebKit, the engine of Safari. Run `npx playwright install firefox webkit` once before |
+| `npm run lint`, `npm run typecheck` | Static checks                                                                                                       |
+| `npm run media`                     | Creates web-sized images from `media/source` (only needed when images change)                                       |
 
 ## Change something
 

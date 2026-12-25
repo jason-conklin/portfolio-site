@@ -76,8 +76,8 @@ async function open(page: Page) {
 
 test("the stack turns through all three products and starts over @all", async ({
   page,
-  isMobile,
 }) => {
+  const isPhone = page.viewportSize()!.width < 640;
   await open(page);
   await isFront(page, "statestats");
   const box = () =>
@@ -101,7 +101,7 @@ test("the stack turns through all three products and starts over @all", async ({
     expect(
       await image.evaluate((el: HTMLImageElement) => el.naturalWidth),
     ).toBeGreaterThan(0);
-    if (!isMobile) expect(await onPhone(page)).toBe(next);
+    if (!isPhone) expect(await onPhone(page)).toBe(next);
     await expect(page.locator(".stage [role=tabpanel]:not([inert])")).toHaveCount(1);
   }
   const traces = await page.locator("#home .trace-body").count();
@@ -186,6 +186,8 @@ test("a turn can change its mind without a jump", async ({ page }) => {
     click("applictus");
     for (const slug of ["statestats", "giftperch", "applictus", "statestats"]) {
       await wait(170);
+      // Until a new frame, Safari reports the position of the last one.
+      await new Promise((resolve) => requestAnimationFrame(resolve));
       const before = top();
       click(slug);
       await Promise.resolve();
@@ -214,6 +216,8 @@ test("a mouse over the stage holds the rotation, and leaving lets it go on", asy
   await expect.poll(() => state(page), { timeout: 10_000 }).toBe("running");
   await front(page).hover();
   await expect.poll(() => state(page)).toBe("paused");
+  // A pause takes effect with the next frame.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.ready)));
   const held = await clock(page);
   await page.waitForTimeout(300);
   expect(await clock(page)).toEqual(held);
@@ -224,6 +228,7 @@ test("a mouse over the stage holds the rotation, and leaving lets it go on", asy
 
 test("the keyboard stops the rotation for good, until it is started again", async ({
   page,
+  browserName,
 }) => {
   await open(page);
   await expect.poll(() => state(page), { timeout: 10_000 }).toBe("running");
@@ -233,8 +238,11 @@ test("the keyboard stops the rotation for good, until it is started again", asyn
   await expect(button(page)).toHaveAccessibleName("Start rotation");
   await page.keyboard.press("Tab");
   await expect(tab(page, "StateStats")).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(front(page).getByRole("link")).toBeFocused();
+  if (browserName !== "webkit") {
+    // Safari's Tab key passes over links, unless its settings say otherwise.
+    await page.keyboard.press("Tab");
+    await expect(front(page).getByRole("link")).toBeFocused();
+  }
   await page.keyboard.press("Tab"); // The windows behind have nothing to stop at.
   expect(await page.evaluate(() => !!document.activeElement?.closest(".stage"))).toBe(
     false,

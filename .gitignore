@@ -25,3 +25,13 @@ dist-ssr
 
 test-results
 playwright-report
+
+# Tools
+.codex
+
+# Secrets
+.env
+.env.*
+
+# Review screenshots and reports, kept on this computer only
+design-review

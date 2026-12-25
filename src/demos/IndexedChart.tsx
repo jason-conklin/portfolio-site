@@ -1,6 +1,7 @@
 import { useState, type PointerEvent } from "react";
 
 import { formatValue, incomeData } from "@/content/statestats";
+import { NAMES, SIZE, SOURCE, VIEWS, type Name, type View } from "@/demos/chart-text";
 import { Announcement, Choices, Slider } from "@/demos/controls";
 
 const { years } = incomeData;
@@ -8,15 +9,19 @@ const dollars = (value: number) => formatValue(value, "USD");
 
 // Rows of the data file, which follow the order of statestats/states.json. Importing that file
 // for five names would bring every state's outline along.
-const ROWS = { California: 4, "New Jersey": 29, "New York": 31, Florida: 8, Texas: 42 };
-const NAMES = Object.keys(ROWS);
-const series = Object.entries(ROWS).map(([name, row]) => {
-  const raw = incomeData.values[row].map(Number);
+const ROWS: Record<Name, number> = {
+  California: 4,
+  "New Jersey": 29,
+  "New York": 31,
+  Florida: 8,
+  Texas: 42,
+};
+const series = NAMES.map((name) => {
+  const raw = incomeData.values[ROWS[name]].map(Number);
   return { name, raw, indexed: raw.map((value) => (value / raw[0]) * 100) };
 });
 
-const W = 720;
-const H = 360;
+const { width: W, height: H } = SIZE;
 const PAD = { top: 16, right: 124, bottom: 32, left: 74 };
 const first = years[0];
 const last = years[years.length - 1];
@@ -41,8 +46,8 @@ function spread(positions: number[], gap: number) {
 }
 
 export default function IndexedChart() {
-  const [view, setView] = useState<"raw" | "indexed">("raw");
-  const [focus, setFocus] = useState("Texas");
+  const [view, setView] = useState<View>("raw");
+  const [focus, setFocus] = useState<Name>("Texas");
   const [yearIndex, setYearIndex] = useState(years.length - 1);
 
   const scale = scales[view];
@@ -88,15 +93,7 @@ export default function IndexedChart() {
   return (
     <div className="demo">
       <div className="flex flex-wrap gap-x-12 gap-y-6">
-        <Choices
-          legend="Show"
-          options={[
-            ["raw", "Dollars"],
-            ["indexed", "Change since 2005"],
-          ]}
-          value={view}
-          onChange={setView}
-        />
+        <Choices legend="Show" options={VIEWS} value={view} onChange={setView} />
         <Choices
           legend="Follow"
           options={NAMES.map((name) => [name, name] as const)}
@@ -207,10 +204,7 @@ export default function IndexedChart() {
         </div>
         {/* eslint-enable jsx-a11y/no-noninteractive-tabindex */}
       </details>
-      <p className="mt-4 text-small text-soft">
-        U.S. Census Bureau, American Community Survey 1-year estimates, via statestats.us.
-        Not adjusted for inflation. No standard estimate was published for 2020.
-      </p>
+      <p className="mt-4 text-small text-soft">{SOURCE}</p>
     </div>
   );
 }

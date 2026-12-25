@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import { prefersReducedMotion } from "@/app/media-query";
+import { rememberPosition } from "@/app/PageEffects";
 import { preloadPath } from "@/app/routes";
 
 type AppLinkProps = Omit<ComponentProps<typeof Link>, "to"> & { to: string };
@@ -41,7 +42,11 @@ export function AppLink({ to, onClick, ...props }: AppLinkProps) {
     const swap = () => {
       if (turn !== latest) return;
       // Stop a section link that is still gliding, or the next page would inherit the scroll.
-      window.scrollTo({ top: window.scrollY, behavior: "instant" });
+      // Firefox ignores a jump to where it already is, hence the pixel there and back.
+      const top = window.scrollY;
+      window.scrollTo({ top: top + 1, behavior: "instant" });
+      window.scrollTo({ top, behavior: "instant" });
+      rememberPosition();
       if (!document.startViewTransition || prefersReducedMotion()) {
         void navigate(to);
         return;

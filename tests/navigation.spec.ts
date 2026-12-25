@@ -134,12 +134,14 @@ test("a malformed hash doesn't break the page", async ({ page }) => {
   await expect(page.locator("h1")).toBeVisible();
 });
 
-test("section links take keyboard focus along", async ({ page }) => {
+test("section links take keyboard focus along", async ({ page, browserName }) => {
   await open(page, "/resume");
   await mainNav(page).getByRole("link", { name: "Contact" }).press("Enter");
   await expect(page.locator("#contact-title")).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.locator('#contact a[href^="mailto:"]')).toBeFocused();
+  // Safari's Tab key passes over links, unless its settings say otherwise.
+  const next = browserName === "webkit" ? "button" : 'a[href^="mailto:"]';
+  await expect(page.locator(`#contact ${next}`).first()).toBeFocused();
 });
 
 test("the skip link goes to the content of this page", async ({ page }) => {
@@ -193,10 +195,10 @@ test("a wide image pans with the arrow keys on a phone @phone", async ({ page })
 });
 
 test("a demo that can't load says so", async ({ page }) => {
-  await page.route(/assets\/ConfidenceGate-.*\.js/, (route) => route.abort());
-  await open(page, "/work/applictus");
+  await page.route(/assets\/IndexedChart-.*\.js/, (route) => route.abort());
+  await open(page, "/work/statestats");
   await page
-    .getByRole("heading", { name: "Deciding when to be sure" })
+    .getByRole("heading", { name: "Making states comparable" })
     .scrollIntoViewIfNeeded();
   await expect(page.getByText("The interactive part didn’t load")).toBeVisible();
 });
@@ -279,4 +281,27 @@ test("leaving while a section link still glides starts at the top", async ({ pag
   await expect(page.locator("h1")).toHaveText("Résumé");
   await page.waitForTimeout(800);
   expect(await scrollY(page)).toBe(0);
+});
+
+test("a Safari from 2023 can go back, and blurs what is behind the header", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Reflect.deleteProperty(Element.prototype, "checkVisibility");
+    Reflect.deleteProperty(Document.prototype, "startViewTransition");
+  });
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await open(page, "/");
+  await scrollTo(page, 3000);
+  await click(page, 'a.tile[href="/work/flowguard"]');
+  await expect(page.locator("h1")).toHaveText("FlowGuard");
+  await page.goBack();
+  await expect(page.locator("#home")).toBeAttached();
+  await near(page, 3000);
+  expect(errors).toEqual([]);
+
+  const styles = await page.locator('link[rel="stylesheet"]').getAttribute("href");
+  const css = await (await page.request.get(styles!)).text();
+  expect(css).toMatch(/\.site-header\{[^}]*-webkit-backdrop-filter:blur/);
 });

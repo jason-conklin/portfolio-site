@@ -28,6 +28,12 @@ const person = {
 /** Pages that are prerendered and listed in the sitemap. */
 export const indexedPaths = ["/", ...projects.map((p) => `/work/${p.slug}`), "/resume"];
 
+/**
+ * A page's public address. It ends in a slash because that is where the host finds the page's
+ * own HTML. Without the slash it answers with the home page's (see DEPLOY.md).
+ */
+export const pageUrl = (path: string) => site.url + path.replace(/\/?$/, "/");
+
 export function getMeta(pathname: string): PageMeta {
   const path = normalizePath(pathname);
 
@@ -73,7 +79,7 @@ export function getMeta(pathname: string): PageMeta {
         "@type": "CreativeWork",
         name: project.name,
         description: project.summary,
-        url: `${site.url}/work/${project.slug}`,
+        url: pageUrl(`/work/${project.slug}`),
         author: person,
         ...(project.liveUrl ? { sameAs: project.liveUrl } : {}),
       },
@@ -94,7 +100,7 @@ type Tag = readonly [name: "meta" | "link", attributes: Record<string, string>];
 
 /** One list of tags, used both by the prerenderer and on client-side navigation. */
 export function getHeadTags(meta: PageMeta): Tag[] {
-  const url = `${site.url}${meta.path}`;
+  const url = pageUrl(meta.path);
   return [
     ["meta", { name: "description", content: meta.description }],
     ...(meta.noindex

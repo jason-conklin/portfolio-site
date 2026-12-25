@@ -168,8 +168,11 @@ test("changing the theme leaves the document alone", async ({ page }) => {
     if (PDF.test(request.url())) fetched += 1;
   });
   await openResume(page);
+  const drawn = () =>
+    page.locator(".pdf-paper canvas").evaluate((node: HTMLCanvasElement) => node.width);
+  const small = await drawn();
   await zoom(page, "Zoom in").click();
-  await page.waitForTimeout(400);
+  await expect.poll(drawn).toBeGreaterThan(small);
   await page.evaluate(() => window.scrollTo({ top: 500, behavior: "instant" }));
   const look = () =>
     page.evaluate(() => {
@@ -264,7 +267,11 @@ test("leaving the page stops the worker", async ({ page }) => {
   await expect(paper(page)).toHaveCount(1);
 });
 
-test("the résumé prints as its one page, sharp enough for paper", async ({ page }) => {
+test("the résumé prints as its one page, sharp enough for paper", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Only Chromium can print to a file here");
   await openResume(page);
   await expect(page.locator(".pdf-print")).toBeAttached({ timeout: 15_000 });
   const printed = (await page.pdf({ preferCSSPageSize: true })).toString("latin1");
@@ -297,9 +304,10 @@ for (const width of [1920, 1440, 1280, 1024, 768, 430, 390, 320]) {
 
 /** Which link is current, and which one the line is really under. */
 const current = (page: Page) =>
-  page.evaluate(() => {
+  // Through the locator, which waits for the line: right after a reload it isn't there yet.
+  page.locator(".nav-signal").evaluate((signal) => {
     const nav = document.querySelector('nav[aria-label="Main"]')!;
-    const line = document.querySelector(".nav-signal")!.getBoundingClientRect();
+    const line = signal.getBoundingClientRect();
     const middle = line.left + line.width / 2;
     const under = [...nav.querySelectorAll("a")].find((link) => {
       const { left, right } = link.getBoundingClientRect();

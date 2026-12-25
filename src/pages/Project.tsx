@@ -11,7 +11,7 @@ import { Window } from "@/components/Window";
 import { projectColors } from "@/content/color";
 import { getMedia } from "@/content/media";
 import { flagships, projects, type Project, type Shot } from "@/content/projects";
-import { Demo } from "@/demos";
+import { CaseDemo } from "@/demos/CaseDemo";
 
 function Facts({ project }: { project: Project }) {
   const facts = [
@@ -49,6 +49,7 @@ function ShotButton({
   priority?: boolean;
   className?: string;
 }) {
+  const style = { "--focus": shot.focus, "--crop": shot.crop } as CSSProperties;
   const picture = (
     <Picture media={shot.media} alt={shot.alt} sizes={sizes} priority={priority} />
   );
@@ -56,9 +57,13 @@ function ShotButton({
     <figure className={className}>
       <button
         type="button"
-        className={`shot ${priority ? "shot--lead" : ""} ${shot.phone || shot.whole ? "shot--whole" : ""}`}
-        style={shot.focus ? ({ "--focus": shot.focus } as CSSProperties) : undefined}
-        onClick={onOpen}
+        className={`shot ${priority ? "shot--lead" : ""} ${shot.phone || shot.whole ? "shot--whole" : ""} ${shot.full ? "shot--full" : ""}`}
+        style={style}
+        onClick={(event) => {
+          // Safari doesn't focus a clicked button, and closing the viewer returns the focus.
+          event.currentTarget.focus();
+          onOpen();
+        }}
       >
         <span className="sr-only">Enlarge: </span>
         {shot.phone ? (
@@ -74,6 +79,16 @@ function ShotButton({
       </figcaption>
     </figure>
   );
+}
+
+/**
+ * A cropped picture is drawn wider than its frame, and has to be as sharp. A tenth less than its
+ * real width keeps the densest screens from loading a size that looks the same.
+ */
+function phoneWidth({ media, crop }: Shot) {
+  if (!crop) return "92vw";
+  const { width, height } = getMedia(media);
+  return `${Math.round((80 * width) / height / crop)}vw`;
 }
 
 /** Two side by side share the flatter picture's proportions, so that their captions line up. */
@@ -290,7 +305,7 @@ export default function ProjectPage({ project }: { project: Project }) {
                   )}
                   {section.demo && (
                     <div className="mt-8">
-                      <Demo name={section.demo} />
+                      <CaseDemo name={section.demo} />
                     </div>
                   )}
                 </div>
@@ -311,7 +326,7 @@ export default function ProjectPage({ project }: { project: Project }) {
                     shot={first}
                     label={project.name}
                     onOpen={open(first)}
-                    sizes="(min-width: 1024px) 950px, 92vw"
+                    sizes={`(min-width: 1024px) 950px, (min-width: 768px) 92vw, ${phoneWidth(first)}`}
                   />
                   {phone && (
                     <ShotButton

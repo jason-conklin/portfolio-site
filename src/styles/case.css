@@ -139,10 +139,14 @@
   object-position: var(--focus, top);
 }
 
+.shot--full img {
+  max-height: none;
+}
+
 /* On a phone a whole desktop screen is unreadable, so show part of it. The viewer has the rest. */
 @media (max-width: 47.99rem) {
   .shot:not(.shot--whole) img {
-    aspect-ratio: 1;
+    aspect-ratio: var(--crop, 1);
     max-height: none;
     object-fit: cover;
     object-position: var(--focus, left top);
@@ -232,7 +236,6 @@
   }
 
   .lightbox-image--pans img {
-    width: 230vw;
-    max-width: none;
+    max-width: 230vw;
   }
 }

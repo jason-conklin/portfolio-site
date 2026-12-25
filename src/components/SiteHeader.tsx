@@ -152,7 +152,11 @@ export function SiteHeader({ shownPath }: { shownPath?: string }) {
             className="icon-button text-ink"
             aria-label="Open menu"
             aria-haspopup="dialog"
-            onClick={() => menu.current?.showModal()}
+            onClick={(event) => {
+              // Safari doesn't focus a clicked button, and closing returns the focus to it.
+              event.currentTarget.focus();
+              menu.current?.showModal();
+            }}
           >
             <Icon name="menu" size={24} />
           </button>

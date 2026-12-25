@@ -38,7 +38,7 @@ const scenes: readonly Scene[] = [
     mark: "mark-statestats",
     screen: "statestats-map",
     phone: "statestats-phone",
-    focus: "22% 0",
+    focus: "18% 0",
   },
   {
     slug: "applictus",
@@ -52,9 +52,9 @@ const scenes: readonly Scene[] = [
     slug: "giftperch",
     kind: "Gift planner",
     mark: "mark-giftperch",
-    screen: "giftperch-tour",
-    phone: "giftperch-phone-screen",
-    focus: "100% 0",
+    screen: "giftperch-dashboard",
+    phone: "giftperch-ideas-screen",
+    focus: "40% 0",
   },
 ];
 const products = scenes.map((scene) => ({

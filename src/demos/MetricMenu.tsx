@@ -204,7 +204,7 @@ export function MetricMenu({ value, onChange }: Props) {
           ref={list}
           id={`${id}-list`}
           role="listbox"
-          tabIndex={-1}
+          tabIndex={0}
           aria-labelledby={`${id}-label`}
           aria-activedescendant={`${id}-${active}`}
           className="metric-list"

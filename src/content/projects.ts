@@ -13,6 +13,10 @@ export interface Shot {
   focus?: string;
   /** Readable uncropped on a phone. */
   whole?: boolean;
+  /** The proportions of the part a phone shows, when a square would cut off what matters. */
+  crop?: number;
+  /** A lead that is never cropped on wider screens, however low the window is. */
+  full?: boolean;
 }
 
 export interface CaseSection {
@@ -167,9 +171,11 @@ export const flagships = [
     stack:
       "Next.js (App Router), React, TypeScript, Tailwind CSS, Supabase (Postgres, Auth, Storage, RLS), OpenAI API, Vercel",
     lead: {
-      media: "giftperch-tour",
-      alt: "GiftPerch product tour: a sample profile for Maya on the right with gift ideas beneath it, and the three steps of how it works on the left.",
-      caption: "The product tour on giftperch.com, using its sample profile.",
+      media: "giftperch-dashboard",
+      alt: "GiftPerch dashboard: a welcome banner, counts of recipients, gift idea runs and saved gifts, the next occasion, a list of upcoming birthdays and holidays, and recent gift ideas with prices.",
+      caption:
+        "The dashboard: the people on the list, the next occasions and recent gift ideas.",
+      focus: "31% 0",
     },
     sections: [
       {
@@ -220,9 +226,9 @@ export const flagships = [
           "PerchPal’s chat answers one-off questions, with a price range and a reason for each idea. Earlier release.",
       },
       {
-        media: "giftperch-phone-tour",
-        alt: "The three steps of how it works, on a phone.",
-        caption: "The tour on a phone.",
+        media: "giftperch-ideas",
+        alt: "Gift Ideas page on a narrow screen: a form to choose the recipient, occasion and number of ideas, above fishing products suggested for Dad, each with a price and a link to the shop.",
+        caption: "Gift ideas for one person, matched with products to buy.",
         phone: true,
       },
     ],
@@ -257,8 +263,10 @@ export const flagships = [
       "Next.js, React, TypeScript, Prisma, PostgreSQL (Supabase), D3.js, Tailwind CSS, Vercel",
     lead: {
       media: "statestats-map",
-      alt: "StateStats map view: the United States shaded by median household income, with a metric picker and a year slider above.",
+      alt: "StateStats map view: the United States shaded by median household income, with a metric picker and a year slider above. A tooltip on Colorado reads $97,113, rank 8 of 50.",
       caption: "Median household income, 2024.",
+      focus: "14% 0",
+      full: true,
     },
     sections: [
       {
@@ -293,13 +301,16 @@ export const flagships = [
     gallery: [
       {
         media: "statestats-compare",
-        alt: "Compare view: line chart of median household income for four states, with controls for metric, states and year range.",
+        alt: "Compare view: line chart of the unemployment rate in Michigan, Minnesota, Nebraska and Nevada from 2000 to 2025, with peaks around 2009 and in 2020. Beside it, controls for metric, states, year range and normalization.",
         caption:
-          "The compare view. States on one metric, or several metrics for one state.",
+          "The compare view: unemployment in four states, 2000 to 2025. Data from the Bureau of Labor Statistics.",
+        // The chart, from its title to the names of the states, without the controls.
+        crop: 1.05,
+        focus: "93.9% 0",
       },
       {
         media: "statestats-phone",
-        alt: "StateStats map on a phone, with the metric picker and year slider stacked above the map.",
+        alt: "StateStats map on a phone, with the metric picker and year slider stacked above the map. A card below it shows Colorado, pinned: $97,113, rank 8 of 50.",
         caption: "The map on a phone.",
         phone: true,
       },

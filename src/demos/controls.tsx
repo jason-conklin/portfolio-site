@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 interface SliderProps {
   label: string;
@@ -85,28 +85,5 @@ export function Announcement({ children }: { children: string }) {
     <p role="status" className="sr-only">
       {said}
     </p>
-  );
-}
-
-/** Holds a demo's place until its code arrives, and explains itself if that never happens. */
-export function Placeholder({
-  failed,
-  className,
-  children,
-}: {
-  failed: boolean;
-  className: string;
-  children?: ReactNode;
-}) {
-  return (
-    <div className={className}>
-      {children}
-      {failed && (
-        <p>The interactive part didn&rsquo;t load. Reload the page to try again.</p>
-      )}
-      <noscript>
-        <p>There is an interactive part here that needs JavaScript.</p>
-      </noscript>
-    </div>
   );
 }

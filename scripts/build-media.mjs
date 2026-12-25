@@ -22,7 +22,9 @@ const LOGO = [96, 144];
 
 /**
  * `crop` is { left, top, width, height } in source pixels. SentinelAuth captures are cropped
- * below the header because that header shows the signed-in email address.
+ * below the header because that header shows the signed-in email address. `extendBottom`
+ * repeats the last row of pixels. `quality` is for captures at 1x, whose text is only a pixel
+ * thick.
  */
 const items = [
   { name: "applictus-dashboard", src: "applictus-dashboard.webp", widths: DESKTOP },
@@ -36,35 +38,37 @@ const items = [
   { name: "applictus-phone", src: "applictus-phone.webp", widths: PHONE },
   { name: "giftperch-home", src: "giftperch-home.webp", widths: DESKTOP },
   {
-    name: "giftperch-tour",
-    src: "giftperch-tour.webp",
+    // Without the grey line at the left edge of the capture and the tops of the cards at its
+    // bottom. The page's empty background runs on a little instead, to fill the hero's window.
+    name: "giftperch-dashboard",
+    src: "giftperch-dashboard.png",
     widths: DESKTOP,
-    crop: { left: 0, top: 215, width: 2880, height: 1585 },
+    crop: { left: 1, top: 0, width: 1593, height: 902 },
+    extendBottom: 38,
+    quality: 72,
   },
   {
-    name: "giftperch-panel",
-    src: "giftperch-tour.webp",
-    widths: [640, 1080, 1600],
-    crop: { left: 1118, top: 272, width: 1712, height: 1490 },
-  },
-  {
-    name: "giftperch-phone",
-    src: "giftperch-phone.webp",
+    // The page beside the menu, which is open in this capture and on a phone isn't.
+    name: "giftperch-ideas",
+    src: "giftperch-ideas.png",
     widths: PHONE,
-    crop: { left: 0, top: 430, width: 1170, height: 2102 },
+    crop: { left: 188, top: 0, width: 682, height: 909 },
+    quality: 72,
   },
   {
-    name: "giftperch-phone-tour",
-    src: "giftperch-phone-tour.webp",
+    // The proportions of the hero's phone, and as wide as two products.
+    name: "giftperch-ideas-screen",
+    src: "giftperch-ideas.png",
     widths: PHONE,
-    crop: { left: 0, top: 480, width: 1170, height: 1690 },
+    crop: { left: 199, top: 0, width: 420, height: 909 },
+    quality: 72,
   },
-  { name: "giftperch-phone-screen", src: "giftperch-phone-tour.webp", widths: PHONE },
   { name: "giftperch-chat", src: "giftperch_perchpal_chat.png", widths: DESKTOP },
   { name: "giftperch-occasions", src: "giftperch_occasions.png", widths: DESKTOP },
-  { name: "statestats-map", src: "statestats-map.webp", widths: DESKTOP },
-  { name: "statestats-compare", src: "statestats-compare.webp", widths: DESKTOP },
-  { name: "statestats-phone", src: "statestats-phone.webp", widths: PHONE },
+  // The year slider's ticks are faint, and gone at the usual quality.
+  { name: "statestats-map", src: "statestats-map.png", widths: DESKTOP, quality: 66 },
+  { name: "statestats-compare", src: "statestats-compare.png", widths: DESKTOP },
+  { name: "statestats-phone", src: "statestats-phone.png", widths: PHONE },
   {
     name: "sentinel-overview",
     src: "sentinel_admin_dash.png",
@@ -189,12 +193,14 @@ const exists = (file) =>
     () => false,
   );
 
-async function build({ name, src, widths, crop }) {
+async function build({ name, src, widths, crop, extendBottom, quality = 58 }) {
   const input = path.join(SOURCE, src);
   // rotate() applies EXIF orientation; metadata (including GPS) is dropped on output.
   const open = () => {
     const image = sharp(input).rotate();
-    return crop ? image.extract(crop) : image;
+    if (crop) image.extract(crop);
+    if (extendBottom) image.extend({ bottom: extendBottom, extendWith: "copy" });
+    return image;
   };
   const { info } = await open().raw().toBuffer({ resolveWithObject: true });
   const sizes = widths.filter((w) => w < info.width);
@@ -204,7 +210,7 @@ async function build({ name, src, widths, crop }) {
   for (const width of unique) {
     const avif = path.join(OUTPUT, `${name}-${width}.avif`);
     if (force || !(await exists(avif))) {
-      await open().resize({ width }).avif({ quality: 58, effort: 5 }).toFile(avif);
+      await open().resize({ width }).avif({ quality, effort: 5 }).toFile(avif);
     }
   }
   // One mid-size WebP is the fallback for browsers without AVIF.

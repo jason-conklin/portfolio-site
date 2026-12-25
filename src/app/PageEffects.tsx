@@ -52,12 +52,20 @@ function findLinkTo(pathname: string) {
     const { top, bottom } = link.getBoundingClientRect();
     const inView = bottom > 0 && top < window.innerHeight;
     // The windows further back in the hero hold links too.
-    return inView && !link.closest("[inert]") && link.checkVisibility();
+    // Safari before 17.4 can't tell, and then the first link in view is good enough.
+    const visible = !("checkVisibility" in link) || link.checkVisibility();
+    return inView && !link.closest("[inert]") && visible;
   });
 }
 
 /** The entry shown last. Not a ref, because this component is replaced with every page. */
 let previous: { key: string; pathname: string } | undefined;
+let current: string | undefined;
+
+/** For the moment of leaving, when the last scroll may not have been reported yet. */
+export function rememberPosition() {
+  if (current) positions.set(current, window.scrollY);
+}
 
 /**
  * Keeps the head, scroll position and focus in step with the route. Rendered beside the page,
@@ -73,6 +81,7 @@ export function PageEffects({ onShown }: { onShown: (pathname: string) => void }
     // out, so the browser can place a reloaded page before this script has started.
     const leave = () => {
       history.scrollRestoration = "auto";
+      rememberPosition();
       savePositions();
     };
     const enter = () => {
@@ -91,6 +100,7 @@ export function PageEffects({ onShown }: { onShown: (pathname: string) => void }
 
   // A layout effect, because the listener has to be gone before the next page scrolls to its top.
   useIsomorphicLayoutEffect(() => {
+    current = entry;
     const remember = () => positions.set(entry, window.scrollY);
     window.addEventListener("scroll", remember, { passive: true });
     return () => window.removeEventListener("scroll", remember);

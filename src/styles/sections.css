@@ -808,6 +808,17 @@
   grid-area: org;
 }
 
+/* The arrow stays with the last word. As a block of its own, Firefox lets it wrap alone. */
+.entry-org a > :last-child {
+  display: inline;
+  white-space: nowrap;
+}
+
+.entry-org svg {
+  display: inline-block;
+  vertical-align: baseline;
+}
+
 .entry-dates {
   grid-area: dates;
   margin-top: 0.25rem;

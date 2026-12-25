@@ -10,7 +10,7 @@ import { Phone, Window } from "@/components/Window";
 import { projectColors } from "@/content/color";
 import { flagships, otherProjects, type Project } from "@/content/projects";
 import { toolNames } from "@/content/tools";
-import { Demo } from "@/demos";
+import { LazyMap } from "@/demos/LazyMap";
 
 const [applictus, giftperch, statestats] = flagships;
 
@@ -123,7 +123,7 @@ function Flagships() {
         </div>
       </Bay>
 
-      {/* GiftPerch: a profile turning into gift ideas, on both sizes of screen. */}
+      {/* GiftPerch: the dashboard, and gift ideas for one person on a narrow screen. */}
       <Bay
         project={giftperch}
         plan={bayPlan}
@@ -135,21 +135,21 @@ function Flagships() {
           built="Next.js, TypeScript, Supabase, OpenAI API"
         />
         <div className="gift" data-anchor="window">
-          <Window label="From profile to gift ideas" className="gift-window">
+          <Window label="Occasions and gift ideas" className="gift-window">
             <div data-shot>
               <Picture
-                media="giftperch-panel"
-                alt="A sample profile for Maya with her interests, and gift ideas chosen from it."
-                sizes="(min-width: 1024px) 620px, 92vw"
+                media="giftperch-dashboard"
+                alt="The GiftPerch dashboard: counts of recipients and gift idea runs, the next occasion, a list of upcoming birthdays and holidays, and recent gift ideas."
+                sizes="(min-width: 1536px) 1080px, (min-width: 1024px) 70vw, 102vw"
                 className="gift-screen"
               />
             </div>
           </Window>
           <div className="gift-phone">
             <Phone
-              media="giftperch-phone-tour"
-              alt="The same walkthrough on a phone."
-              sizes="220px"
+              media="giftperch-ideas"
+              alt="The Gift Ideas page on a narrow screen: a form to choose a person and an occasion, above fishing gifts suggested for Dad."
+              sizes="(min-width: 640px) 220px, 26vw"
             />
           </div>
         </div>
@@ -166,7 +166,7 @@ function Flagships() {
           project={statestats}
           built="Next.js, TypeScript, D3.js, Prisma, PostgreSQL"
         />
-        <Demo name="state-map" />
+        <LazyMap />
       </Bay>
     </>
   );

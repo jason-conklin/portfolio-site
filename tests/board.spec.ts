@@ -98,6 +98,7 @@ test("signals follow the motion setting while the page is open", async ({ page }
 });
 
 test("signals reach every line, whatever their number", async ({ page }) => {
+  test.slow();
   // TypeScript is used in seven places, and its lines end at seven different heights.
   await page.addInitScript(() => {
     const ends = new Set<number>();
@@ -115,7 +116,7 @@ test("signals reach every line, whatever their number", async ({ page }) => {
   await expect
     .poll(
       () => page.evaluate(() => (window as unknown as { ends: Set<number> }).ends.size),
-      { timeout: 20_000 },
+      { timeout: 45_000 }, // WebKit draws about half as many frames without a screen.
     )
     .toBe(7);
 });
@@ -150,11 +151,13 @@ test("with reduced motion the background is still, and complete @all", async ({
   expect(await strokesIn(page, "home")).toBe(0);
   const running = await page.evaluate(
     () =>
-      document
-        .getAnimations()
-        .filter(
-          (a) => a.playState === "running" && a.timeline instanceof DocumentTimeline,
-        ).length,
+      document.getAnimations().filter(
+        (a) =>
+          a.playState === "running" &&
+          a.timeline instanceof DocumentTimeline &&
+          // The hundredth of a millisecond that base.css leaves is over at once.
+          Number(a.effect!.getTiming().duration) > 1,
+      ).length,
   );
   expect(running).toBe(0);
   await page.getByRole("tab", { name: "Applictus" }).click();

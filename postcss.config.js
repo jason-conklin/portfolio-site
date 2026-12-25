@@ -1,6 +1,7 @@
 export default {
   plugins: {
     tailwindcss: {},
-    autoprefixer: {},
+    // It would remove -webkit-backdrop-filter, which Safari needed until version 18.
+    autoprefixer: { remove: false },
   },
 };

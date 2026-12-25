@@ -33,7 +33,7 @@ export default function NotFoundPage() {
             <div data-anchor="window">
               <Window label="404" detail="No such page">
                 <div className="stage-screen grid place-items-center">
-                  <span className="label text-[clamp(3rem,9vw,7rem)] text-[color:var(--line-strong)]">
+                  <span className="label text-[clamp(3rem,9vw,7rem)] text-[color:var(--control)]">
                     404
                   </span>
                 </div>
